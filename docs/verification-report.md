@@ -120,3 +120,21 @@ with
 - ESSCIRC 2025 | A 7.7-to-9.8GHz SAR TDC FMCW ADPLL with −131dBFS Linearity for 111MHz/25.6us Chirp
 - VLSI 2025 | A Fractional-N Digital-PLL Based on a Power-Gated Ring-Oscillator and a Frequency-Stabilizing Loop A
 - ISSCC 2026 | A 14GHz Chopper-Refolding Sampling PLL Achieving 33.8\textfs_\textrms and 80.8dBc Reference Spur wit
+
+## Corrections applied (2026-12-15, approved)
+Applied via scripts/apply_corrections.py after the merge pipeline:
+1. VLSI 2007 21-GHz fractional-N: ref_spur +35.0 -> -35.0 dBc
+   (`spur_sign_corrected`).
+2. ISSCC 2015 22.06-mW bang-bang DPLL: power 2.06 -> 22.06 mW
+   (`power_title_corrected`), FoM -211.4 -> -201.1 dB.
+3. ESSCIRC 2016 307-MHz PLL: jitter 190.5 fs -> 190,500 fs (190.5 ps)
+   (`jitter_unit_corrected_ps_to_fs`), FoM -256.6 -> -196.6 dB.
+4. A-SSCC 2019 crystal-less TX: power 96 -> 0.096 mW
+   (`power_unit_corrected_uw_to_mw`, `power_scope_tx_total`).
+5. JSSC 2015 530-ps CP-PLL: jitter/FoM blanked pending confirmation
+   (`jitter_suspect_unit_slip_excluded`); stored 470 fs conflicted with the
+   title's 530 ps.
+Verified false alarms left unchanged: TCAS-I 2010 960-nW IL-PLL power and
+TCAS-II 2015 9.0-mW total power. Headline operating-point differences
+flagged `headline_point_differs` (ISSCC 2023 ULV-SS-PLL, 135-fs LO).
+Paper headline statistics unchanged after corrections.
