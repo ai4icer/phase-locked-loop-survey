@@ -18,8 +18,8 @@ FILES = [ROOT/"data/raw/PLL___ISSCC2010_2022.xlsx",
         sorted((ROOT/"data/raw/batch2").glob("*.xlsx"))
 
 VENUE_MAP = {"ISSCC low power": "ISSCC", "ASSC": "A-SSCC", "VLSIC": "VLSI",
-             "TCSII": "TCAS-II", "RFIC会议": "RFIC", "DAC会议": "DAC",
-             "ICCAD会议": "ICCAD", "TCAD期刊": "TCAD", "Sheet1": "ISSCC",
+             "TCSII": "TCAS-II", "RFIC\u4f1a\u8bae": "RFIC", "DAC\u4f1a\u8bae": "DAC",
+             "ICCAD\u4f1a\u8bae": "ICCAD", "TCAD\u671f\u520a": "TCAD", "Sheet1": "ISSCC",
              "Sheet2": "ISSCC", "ISSCC2010_2022": "ISSCC",
              "ISSCC(2010-2022)": "ISSCC", "ISSCC(2000-2009)": "ISSCC"}
 
@@ -62,14 +62,14 @@ def parse_tuning(raw):
     return None, None
 
 HEADER_MAP = [
-    ("year", r"^year|year of publication"), ("authors", r"^authors?|authors \(一作\)"),
-    ("institution", r"^机构|affiliation"), ("title", r"^title$"),
+    ("year", r"^year|year of publication"), ("authors", r"^authors?|authors \(\u4e00\u4f5c\)"),
+    ("institution", r"^\u673a\u6784|affiliation"), ("title", r"^title$"),
     ("venue_col", r"^publication$|publication media"),
-    ("arch_class", r"模拟/数字|architecture1"), ("arch_type", r"架构 type|architecture2"),
-    ("arch_technique", r"具体技术|architecture3|^architecture$|^archetecture$"),
-    ("oscillator", r"振荡器"), ("int_frac", r"整数/分数"),
+    ("arch_class", r"\u6a21\u62df/\u6570\u5b57|architecture1"), ("arch_type", r"\u67b6\u6784 type|architecture2"),
+    ("arch_technique", r"\u5177\u4f53\u6280\u672f|architecture3|^architecture$|^archetecture$"),
+    ("oscillator", r"\u632f\u8361\u5668"), ("int_frac", r"\u6574\u6570/\u5206\u6570"),
     ("f_ref_mhz", r"^fref|^ref\(mhz\)|ref frequency"),
-    ("f_test_ghz", r"测试fre"), ("f_center_raw", r"central"),
+    ("f_test_ghz", r"\u6d4b\u8bd5fre"), ("f_center_raw", r"central"),
     ("f_min_ghz", r"fmin"), ("f_max_ghz", r"fmax"),
     ("tuning_raw", r"tuning range|tunning range|tunning rang"),
     ("power_raw", r"^power|^p_dc"), ("vdd_raw", r"^vdd|supply"),
@@ -77,7 +77,7 @@ HEADER_MAP = [
     ("pn_1mhz_raw", r"pn@1mhz\(dbc\)$"),
     ("frac_spur_raw", r"frac spur"), ("ref_spur_raw", r"^ref spur"),
     ("spur_raw", r"^spur$"),
-    ("process_raw", r"工艺|technology|^tech|technology node"),
+    ("process_raw", r"\u5de5\u827a|technology|^tech|technology node"),
     ("area_raw", r"^area|chip area"), ("fom_raw", r"^fom"),
     ("notes", r"^point$|comments"), ("application", r"^application$"),
 ]
@@ -85,7 +85,7 @@ def map_headers(head):
     m = {}
     for j, h in enumerate(head):
         hl = clean(h).lower().replace("\n", " ")
-        if not hl or "归一化" in hl or "计算" in hl: continue
+        if not hl or "\u5f52\u4e00\u5316" in hl or "\u8ba1\u7b97" in hl: continue
         for field, pat in HEADER_MAP:
             if field not in m and re.search(pat, hl):
                 m[field] = (j, clean(h)); break
@@ -131,7 +131,7 @@ for path in FILES:
             if ym: year_ff = int(ym.group())
             title = clean(get("title"))
             if len(title) < 15: continue
-            if title.lower().startswith(("每行", "补上")): continue
+            if title.lower().startswith(("\u6bcf\u884c", "\u8865\u4e0a")): continue
             jhead = hm.get("jitter_raw", (0, ""))[1]
             jitter_fs, band = parse_jitter_fs(get("jitter_raw"), jhead)
             fmin, fmax = first_num(get("f_min_ghz")), first_num(get("f_max_ghz"))

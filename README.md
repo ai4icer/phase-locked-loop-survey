@@ -40,9 +40,3 @@ python3 scripts/make_figures.py         # paper figures
 ## License
 Code: MIT. Data: CC-BY 4.0, except ETH-EECIS-derived entries under MIT
 (attribution above). Paper is a preprint, not peer reviewed.
-
-## 中文简介
-2003–2026 年 13 个 venue 共 1,197 篇 PLL 设计的统一调研数据库：FoM 统一
-重算、缺失写 NR、每条带出处。核心发现：中位 FoM 二十年改善约 23 dB，
-但抖动积分带报告率仅 5%、分数杂散 18%。论文见 `paper/pll-survey.pdf`
-（英文正文 + 中文摘要，预印本）。欢迎 issue/PR 补充新论文。

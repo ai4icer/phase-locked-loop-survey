@@ -1,319 +1,975 @@
-#set page(paper: "us-letter", margin: (x: 0.75in, y: 0.8in),
+#set page(paper: "us-letter", margin: (x: 0.72in, y: 0.78in),
   footer: align(center)[PREPRINT — not peer reviewed. Dataset: github.com/ai4icer/pll-survey])
-#set text(font: "Libertinus Serif", size: 10pt)
-#set par(justify: true, leading: 0.62em)
-#show heading: it => block(above: 1.1em, below: 0.6em)[#text(size: 11pt, weight: "bold")[#it.body]]
+#set text(font: "Libertinus Serif", size: 11.5pt)
+#set par(justify: true, leading: 0.78em)
+#show heading: it => block(above: 1.1em, below: 0.6em)[#text(size: 11.5pt, weight: "bold")[#it.body]]
 
 #align(center)[
-  #text(size: 17pt, weight: "bold")[A Century of Phase-Locked Loops:\
-  From Huygens' Pendulums to Femtosecond Synthesis]
+  #text(size: 16pt, weight: "bold")[From Charge-Pump Loops to Femtosecond Synthesis:\
+  Trending Silicon Phase-Locked Loop Design, 2003–2026]
   #v(0.5em)
-  #text(size: 11pt)[ai4icer]
+  #text(size: 11.5pt)[ai4icer]
   #v(0.3em)
-  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,197 PLL designs (2003–2026).
+  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,197 silicon PLL designs.
   Code MIT; data CC-BY 4.0 (ETH-EECIS subset MIT, see Acknowledgments).]
 ]
 #v(0.8em)
 
 #columns(2, gutter: 0.25in)[
 #block(fill: luma(245), inset: 8pt)[
-*Abstract* — The phase-locked loop (PLL) is arguably the most reused circuit
-idea in electronics: a century after de Bellescize's 1932 coherent receiver,
-PLLs generate every radio local oscillator, SerDes clock, and SoC timebase.
-This paper reviews that century and quantifies its most recent two decades
-with a unified dataset of 1,197 PLL designs from 13 venues (2003–2026),
-integrating an author-curated collection, web-supplemented recent papers, and
-the ETH-EECIS PLL Survey, with all figures of merit recomputed under one
-definition. We trace nine architecture families — charge-pump, fractional-$N$,
-all-digital, sub-sampling, injection-locked, multiplying DLL, bang-bang,
-cascaded, and reference-oversampling loops — and measure each family's
-trajectory. The median jitter–power FoM improved ~23 dB from 2010 (−227 dB)
-to 2025–2026 (−250 dB) while the frontier saturated near −263 dB; sub-sampling
-loops hold the best median FoM (−248 dB), digital loops dominate volume
-(352 designs), and ring oscillators keep gaining share despite a ~12 dB FoM
-deficit to LC tanks. A reporting audit finds jitter integration bandwidth
-stated for only 5% of designs and fractional spurs for 18%. We close with new
-structures — cascaded quantization-noise cancellation, PLL–crystal co-design,
-series-resonance VCOs, supply-insensitive DTCs, cryogenic PLLs — and an
-outlook toward 6G, photonics, and fully synthesized clocking.
+*Abstract* — Phase-locked loops (PLLs) sit inside every 5G/6G transceiver,
+over-100-Gb/s SerDes link, high-speed data converter, and SoC clock tree, yet
+the loop that does the work today barely resembles the charge-pump
+synthesizer of the 1990s. In this long review we summarize how silicon PLL
+design moved from the charge-pump era to femtosecond synthesis, and we try
+to give the reader a big picture of each architecture family together with
+the numbers behind it. The discussion is anchored to a unified dataset of
+1,197 published designs from 13 venues (2003–2026), built from an
+author-curated collection, recent web-supplemented papers, and the ETH-EECIS
+PLL Survey, with every figure of merit recomputed under one definition. Nine
+families are reviewed in turn: charge-pump, fractional-$N$, all-digital,
+sub-sampling, injection-locked, multiplying-DLL, bang-bang, cascaded, and
+reference-oversampling loops. The median jitter–power FoM improved 23 dB
+between 2010 (−227 dB) and 2025–2026 (−250 dB) while the frontier saturated
+near −263 dB; sub-sampling loops hold the best median FoM (−248 dB), digital
+loops dominate volume (352 designs), and ring oscillators keep gaining share
+despite a 12 dB median FoM deficit to LC tanks. A reporting audit finds the
+jitter integration bandwidth stated for only 5% of designs and fractional
+spurs for 18%. New structures — cascaded quantization-noise cancellation,
+PLL–crystal co-design, series-resonance VCOs, supply-insensitive DTCs, and
+cryogenic PLLs — together with application pull from 6G, SerDes, radar, IoT,
+and quantum control, define where the field goes next. Hope you find this
+paper useful for your future research and work.
 
-*Index Terms* — phase-locked loop, history, fractional-N, ADPLL, sub-sampling
-PLL, injection locking, bang-bang PLL, jitter, figure of merit, survey.
-
-*摘要* — 本文回顾 PLL 一个世纪的发展（1673 年惠更斯同步现象至 2026 年
-飞秒级频率合成），并以 1,197 篇统一数据库量化近二十年趋势：九大架构
-分类各自的份额与 FoM 轨迹、中位 FoM 改善 23 dB、前沿饱和于 −263 dB、
-报告完整性审计，以及级联量化噪声抵消、PLL-晶振协同、串联谐振 VCO、
-低温 PLL 等新结构与未来展望。
+*Index Terms* — phase-locked loop, charge-pump PLL, fractional-$N$, ADPLL,
+sub-sampling PLL, injection locking, bang-bang PLL, DTC, jitter, spur,
+figure of merit, survey.
 ]
 
-= Introduction
-Few circuit ideas have been reinvented as often as the phase-locked loop. It
-has been a pendulum phenomenon, a radio receiver, a television synchronizer,
-a monolithic chip, a frequency synthesizer, and — in its current incarnation —
-a digitally calibrated, femtosecond-jitter clock engine whose phase detector
-may be a sampler, a bang-bang comparator, or a lookup table. Each reinvention
-was forced by a new application: coherent communications, color television,
-cellular radios, wireline links, and now 5G/6G, AI accelerators, and quantum
-processors.
+= 1. Background
+With the emerging applications of 5G/6G wireless, over-100-Gb/s wireline
+links, automotive radar, internet-of-things (IoT) sensing, and quantum
+computing, the demand for clean on-chip clocks keeps growing. Needless to
+say, a tremendous amount of new circuit design challenges appears along with
+these applications. A 256-QAM receiver tolerates only tens of femtoseconds
+of local-oscillator (LO) jitter before error-vector magnitude (EVM) degrades;
+a 224-Gb/s PAM4 SerDes lane budgets roughly 100 fs of random jitter for its
+sampling clock; an FMCW radar chirps its PLL across gigahertz and needs
+sub-0.1% chirp linearity or ghost targets appear; a battery-powered IoT node
+wants the whole synthesizer below a milliwatt and awake in microseconds; a
+cryogenic quantum controller must lock at 4 K inside a milliwatt thermal
+budget. Cutting-edge PLL architectures are the enablers for satisfying these
+specifications at the same time, and it seems the research community has
+answered with a new loop topology roughly every five years.
 
-This survey has two halves. The first is historical: how the loop evolved from
-synchronization physics to integrated synthesis (Sec. II). The second is
-quantitative: a unified corpus of 1,197 published PLL designs (2003–2026,
-13 venues) used to measure, rather than assert, the field's trajectory
-(Secs. III–VII). Following the database-first philosophy of the Michigan WICS
-Ultra-Low-Power Radio Survey, the paper is a snapshot of a living public
-dataset; every figure can be regenerated from the released CSV and scripts.
+Fig. 1 summarizes representative published PLLs in the jitter–power plane,
+drawn from our dataset of 1,197 silicon designs (Sec. 3). Based on the works
+shown in Fig. 1, we give an overview of PLL development trends, including the
+trend of architectures, the performance gap between integer-$N$ and
+fractional-$N$ loops, and the gap between what is reported and what a system
+designer actually needs to know. Nine architecture families are widely used:
+charge-pump PLL (CPPLL), fractional-$N$ PLL, all-digital PLL (ADPLL),
+sub-sampling PLL (SSPLL), injection-locked PLL (ILPLL) and clock multiplier
+(ILCM), multiplying delay-locked loop (MDLL), bang-bang PLL (BBPLL),
+cascaded PLL, and reference-oversampling PLL. Sections 4–12 discuss them in
+historical order. Section 13 covers the critical building blocks —
+oscillators and calibration. Section 14 maps application requirements,
+Section 15 audits reporting practice, and Sections 16–17 discuss new
+structures and draw conclusions.
 
-= A Century in Brief
-*Synchronization before electronics.* In 1673 Huygens noticed two pendulum
-clocks on a common beam locking in anti-phase — the first recorded
-synchronization. Appleton analyzed oscillator entrainment in 1923, and in
-1932 Henri de Bellescize published the first recognizable PLL, a homodyne
-receiver whose local oscillator was phase-locked to the carrier. Television
-(1940s) made the PLL a mass-market synchronizer; Costas loops (1950s) locked
-to suppressed carriers for coherent communications.
+One observation frames the whole paper. The best FoM reported each year has
+sat between −258 and −263 dB since 2014 (Fig. 2): the frontier is saturated.
+The median design, however, improved from −227 dB in 2010 to −250 dB in
+2025–2026, and median jitter fell from 665 fs to 76 fs. Progress in the last
+decade is therefore mostly diffusion. Techniques that were records in 2014
+are routine in 2025, and the interesting question for each family is not its
+best point but its slope, its volume, and the bottleneck that keeps its
+median where it is.
 
-*The integrated era.* Signetics' NE565 (1969) put a complete PLL on one bipolar
-chip; RCA's CMOS CD4046 (1970s) made it a logic-family building block, while
-Gardner's treatise gave the loop its enduring linear/nonlinear/noise theory.
-Two ideas then reshaped synthesis: fractional-$N$ division with delta-sigma
-modulation (1980s), breaking the integer-$N$ resolution–bandwidth trade-off,
-and the CMOS charge-pump synthesizer (1990s), which put a complete radio LO
-on the transceiver die.
+= 2. Loop Fundamentals
+*Noise transfer and phase-detector gain.* Fig. 3 shows the simplified linear
+phase-noise model. Reference, phase-detector (PD), charge-pump, and divider
+noise reach the output through a low-pass closed-loop transfer function
+scaled by the division ratio $N$; oscillator noise reaches it through the
+complementary high-pass function. Integrated jitter is minimized at a loop
+bandwidth where the two contributions balance. It is significant to increase
+the PD gain so as to suppress the in-band phase noise: detector noise
+referred to the input divides by the square of PD gain, which is why the
+history of low-jitter PLLs is largely a history of higher-gain detectors —
+from the tri-state PFD (gain $1/2pi$), through time-amplifying detectors,
+to samplers whose gain is the slope of the VCO waveform itself. Every family
+in this paper is, at bottom, a different way of moving the bandwidth balance:
+sub-sampling removes the $N$-multiplication of detector noise, injection
+locking resets oscillator phase before noise accumulates, reference
+oversampling raises the comparison rate so bandwidth can widen, and cascaded
+loops let each stage strike a different balance.
 
-*The digital turn.* Staszewski's all-digital PLL (2000s) replaced the charge
-pump and loop filter with a time-to-digital converter (TDC) and digital
-filtering, trading analog precision for portability and programmability. The
-2010s attacked the in-band noise floor from three directions: sub-sampling
-phase detectors that bypass divider noise multiplication, injection locking
-that resets oscillator phase every reference cycle, and bang-bang detectors
-with digital-to-time converters (DTCs) that cancel fractional quantization
-error. The 2020s compose these primitives: cascaded loops that cancel
-quantization noise between stages, reference-oversampling loops that lock to
-32-kHz crystals, PLL–crystal co-designs that optimize the whole frequency
-chain, and series-resonance VCOs that push oscillator FoM. Table I summarizes.
+*Charge-pump model and stability.* Gardner's averaged model replaces the
+switched PFD/charge-pump/filter combination with a phase-to-current gain
+$I_"CP"/2pi$ driving the filter impedance. It holds for small phase errors
+and bandwidths well below the reference rate. The type-II loop contains two
+integrators — filter and VCO phase — so a stabilizing zero (a resistor in
+series with the main filter capacitor) is mandatory, and a high-frequency
+pole trades phase margin against reference-ripple attenuation. Where the
+model fails — cycle slipping, dead zone, sampled-data lag at wide bandwidth
+— modern loops add digital assistance rather than analog margin.
 
-#table(columns: (auto, 1fr), inset: 4pt, stroke: 0.4pt,
-  [*Era*], [*Milestone*],
-  [1673], [Huygens: coupled pendulum synchronization],
-  [1923/1932], [Appleton entrainment; de Bellescize PLL receiver],
-  [1940s–50s], [TV sync; Costas loop; coherent communications],
-  [1969/1970s], [NE565 monolithic PLL; CD4046 CMOS; Gardner theory],
-  [1980s], [Fractional-$N$ + delta-sigma modulation],
-  [1990s], [CMOS charge-pump synthesizers for wireless],
-  [2000s], [All-digital PLL (TDC + digital loop filter)],
-  [2010s], [Sub-sampling, injection-locked, bang-bang + DTC],
-  [2020s], [Cascaded, reference-oversampling, PLL–XO co-design,
-            series-resonance VCO, cryogenic PLL],
-)
-#align(center)[#text(size: 8pt)[TABLE I. A CENTURY OF PLL MILESTONES.]]
+*Spurs.* Reference spurs come from any periodic disturbance at the reference
+rate: charge-pump up/down mismatch, UP/DN timing skew, filter leakage
+forcing periodic recharge, charge sharing. The control-voltage ripple
+frequency-modulates the oscillator; spur level scales with ripple,
+$K_"VCO"$, and inverse offset frequency. Fractional spurs appear when
+delta-sigma quantization error, folded by detector or DTC nonlinearity,
+produces tones at multiples of the fractional offset — worst at near-integer
+channels, where the beat falls inside the loop bandwidth and cannot be
+filtered. Spur engineering is mostly linearity engineering.
 
-= Corpus and Methodology
-The corpus merges three sources: (i) an author-curated spreadsheet collection
-(3,336 titled records deduplicated to 1,002 PLL designs, 2003–2022, plus 90
-VCO entries kept separately); (ii) 26 web-supplemented papers (2023–2026)
-recorded at abstract level with source URLs; (iii) the ETH-EECIS PLL Survey of
-Davami and Jang (MIT-licensed), contributing 169 new designs and completing
-45 existing ones. The result is 1,197 PLL designs: JSSC 209, ISSCC 203,
-TCAS-I 105, A-SSCC 100, CICC 98, VLSI 93, RFIC 91, ESSCIRC 87, ISCAS 81,
-TCAS-II 55, TMTT 38, TVLSI 34, DAC 3 (Fig. 11). Conference-to-journal
-extensions keep all venues; statistics count the primary venue once.
-Simulated-only results (29) and pure DLLs (9) are flagged and excluded from
-performance plots. Missing values are NR (not reported), never imputed.
+*Oscillator noise.* Leeson's model captures LC phase noise:
+$cal(L)(Delta f) prop (F k T / P_"sig") (1 + (f_0/(2 Q_L Delta f))^2)
+(1 + Delta f_(1/f^3)/Delta f)$. Noise improves 6 dB per doubling of loaded
+$Q$ and 3 dB per doubling of signal power until headroom limits; harmonic
+shaping (class-F and relatives) suppresses flicker upconversion by enforcing
+waveform symmetry. The oscillator FoM,
+$-cal(L)(Delta f) + 20 log(f_0/Delta f) - 10 log(P_"DC"/1"mW")$, reaches
+185–195 dBc/Hz for silicon LC VCOs and only 155–168 for ring oscillators,
+which store no reactive energy. That 20–30 dB gap is the most important
+number in architecture selection: ring-based loops must win it back with
+bandwidth, injection, or area.
 
-Because source tables use at least three incompatible FoM definitions —
-including swapped FoM\*/FoM\*\* conventions — every jitter–power FoM is
-recomputed as $"FoM"_"JP" = 10 log_10 [P("mW") (sigma_"rms"/1"s")^2]$ dB.
-Reference-normalized $"FoM"_N$ values are stored separately. Designs are
-classified into nine families by title/technique keywords (Sec. V); the
-classifier is released with the data so the taxonomy itself is auditable.
+*Figure of merit.* We use one jitter–power FoM throughout,
+$"FoM"_"JP" = 10 log_10 [P("mW") (sigma_"rms"/1"s")^2]$ dB (lower is
+better), recomputed from raw power and jitter. Reference-normalized variants
+($"FoM"_N$, crediting high multiplication) are stored separately and never
+mixed in — a distinction Section 15 shows is routinely blurred.
 
-= The Frontier and the Typical Design
-Fig. 1 plots power versus rms jitter for the 579 designs reporting both.
-The headline is a divergence between frontier and typical: the best FoM per
-year has saturated between −258 and −263 dB since 2014 (corpus best
-−263.3 dB, a 2014 RFIC 60-GHz sub-sampling synthesizer at 12 fs/32.8 mW;
-−263.1 dB, a 2021 VLSI 19-GHz PLL at 20.3 fs/12 mW), while the *median*
-design improved from −227 dB (2010) to −250 dB (2025–2026) — a 23 dB
-generational gain (Fig. 2). Absolute jitter tells the same story: best
-reported jitter fell from 174 fs (2015) to 15.8 fs (2025), and median jitter
-from 665 fs to 76 fs (Fig. 3). The field's progress is now less about
-record-breaking hero designs than about making near-frontier performance
-routine, portable, and spur-clean.
+= 3. Dataset and Methodology
+Following the database-first approach of the Michigan WICS ultra-low-power
+radio survey, we built the dataset first and wrote this paper as its
+snapshot. Three sources were merged. (i) An author-curated spreadsheet
+collection: 3,336 titled records across ISSCC, JSSC, TCAS-I/II, TMTT, ISCAS,
+CICC, VLSI, RFIC, ESSCIRC, A-SSCC, TVLSI, and DAC, deduplicated by normalized
+title into 1,002 PLL designs (2003–2022) plus 90 VCO entries kept separate.
+Field priority follows schema detail; 40 numeric conflicts above 2% were
+logged and resolved toward the detailed schema, never silently averaged.
+(ii) Twenty-six recent papers (2023–2026) from public abstracts, each with
+source URL and an abstract-level flag. (iii) The ETH-EECIS PLL Survey of
+Davami and Jang (MIT-licensed, 2020–2026), whose 229 entries added 169
+designs and completed missing fields in 45 existing ones. The corpus holds
+1,197 PLL designs: JSSC 209, ISSCC 203, TCAS-I 105, A-SSCC 100, CICC 98,
+VLSI 93, RFIC 91, ESSCIRC 87, ISCAS 81, TCAS-II 55, TMTT 38, TVLSI 34, DAC 3
+(Fig. 4). Conference-to-journal extensions keep all venues in a `venues_all`
+field (162 designs); statistics count the primary venue once. Simulated-only
+results (29) and pure DLLs (9) are flagged and excluded from performance
+plots. Missing values are NR and never imputed; every entry carries
+provenance, and the corpus is updated weekly.
+
+Families are assigned by keyword classification over title and technique
+fields, most specific label first; the classifier is released with the data.
+Counts: ADPLL/DPLL 352, CPPLL/analog 258, other/integer-$N$ 189, sub-sampling
+137, injection-locked 76, bang-bang 65, fractional-$N$ (other) 59, cascaded
+41, MDLL 20. Overlap is real — a bang-bang fractional-$N$ DPLL is three
+families at once — so family statistics are centers of gravity, not
+partitions. Fig. 5 shows how family share moves across eras; Fig. 6 compares
+family FoM distributions; Table 1 gathers the numbers.
 
 #figure(image("fig1_power_jitter.png", width: 100%),
-  caption: [Power vs. rms jitter (579/1,197 designs). Diagonals: constant
-  $"FoM"_"JP"$. Integration bands mostly unstated; indicative, not a ranking.])
+  caption: [Fig. 1. Power vs. rms jitter for 579 of 1,197 designs reporting
+  both. Diagonals are constant $"FoM"_"JP"$. Integration bands are mostly
+  unstated (Sec. 15); read this as a trade-off surface, not a ranking.])
 #figure(image("fig3_fom_year.png", width: 100%),
-  caption: [Best and median $"FoM"_"JP"$ per year. Median +23 dB since 2010;
-  frontier saturated near −263 dB.])
-#figure(image("fig9_jitter_year.png", width: 100%),
-  caption: [Best and median rms jitter per year (log scale).])
-
-= Nine Families, Nine Trajectories
-Fig. 4 shows the architecture mix by era; Fig. 5 compares FoM distributions.
-Keyword classification yields: ADPLL/DPLL 352, CPPLL/analog 258,
-other/integer-$N$ 189, sub-sampling 137, injection-locked 76, bang-bang 65,
-fractional-$N$ (other) 59, cascaded 41, MDLL 20. (Families overlap in
-reality — a bang-bang fractional-$N$ DPLL with a DTC is three families at
-once — the classifier assigns the most specific label.)
-
-*Charge-pump/analog (258; median FoM −230 dB).* The 1990s workhorse is now
-the volume loser: its median FoM trails by ~18 dB, squeezed by loop-filter
-area, charge-pump mismatch spurs, and poor scaling. Yet its frontier remains
-elite (−261.9 dB best; the 15.8 fs ISSCC 2025 record is a CPPLL with a
-series-resonance VCO): analog cores survive where noise is paramount, wrapped
-in digital calibration.
-
-*Fractional-$N$ (59 + most digital loops; median −246 dB).* Delta-sigma
-fractional division won the resolution war; its modern form is inseparable
-from DTC-based quantization-error cancellation. The battleground moved from
-jitter to worst-case fractional spur at near-integer channels (Fig. 6):
-median reported fractional spur improved to roughly −60 dBc class, with
-−70 dBc now demonstrated in cascaded designs.
-
-*All-digital/digital (352; median −237 dB).* The volume winner and the
-portability champion. Its median lags sub-sampling because the family spans
-everything from sub-mW IoT clocks to 100-fs synthesizers; its frontier
-(−258.5 dB) is set by DTC linearity and bang-bang limit cycles rather than
-TDC resolution, which is why multi-bit TDCs are disappearing.
-
-*Sub-sampling (137; median −248 dB, best −263.3 dB).* The FoM champion:
-sampling the VCO waveform directly gives the highest phase-detector gain and
-no divider noise multiplication. Its costs — narrow lock range, cycle slips,
-reference-spur sensitivity — are now managed by auxiliary frequency loops
-and digital calibration, and the family has absorbed fractional-$N$
-operation via DTCs. Expect it to remain the low-jitter default.
-
-*Injection-locked (76; median −244 dB).* Phase resetting every reference
-cycle gives the fastest lock and excellent jitter at mm-wave, where dividers
-are expensive. Spur/offset management via background tracking loops is the
-active frontier; several W-band and 60-GHz records live here.
-
-*MDLL (20; median −242 dB).* Reference-edge multiplexing suppresses
-accumulated jitter elegantly but mismatch spurs cap purity; the family
-persists in clock multiplication niches rather than synthesis.
-
-*Bang-bang (65; median −240 dB, best −261.7 dB).* The minimalist detector:
-one bit of phase information, no TDC. Nonlinear gain and limit cycles are
-tamed by dithering and adaptive gain estimation; combined with
-quantization-error-compensating detectors it reached 64 fs at 10.9 GHz with
-−62.8 dBc fractional spur (ISSCC/JSSC 2025).
-
-*Cascaded (41; median −243 dB).* The newest family and the fastest growing:
-an integer-$N$ first stage cleans the reference, a fractional second stage
-provides resolution, and shared-modulator tricks cancel quantization noise
-between stages (−70.6 dBc worst-case in-band fractional spur at 96 fs,
-ISSCC 2025; calibration-free 157 fs/−73 dBc, ISSCC 2026). Cascading decouples
-tuning range, jitter, and spur — at area/power cost.
-
-*Reference-oversampling.* Locking a GHz output to a 32-kHz crystal by
-oversampling the reference waveform (effective comparison-rate multiplication
-of 100×+) serves batteryless IoT; small in count, strategically important.
-
+  caption: [Fig. 2. Best and median $"FoM"_"JP"$ per year. Frontier saturated
+  near −263 dB after 2014; median improved 23 dB, 2010–2026.])
+#figure(image("fig16_year_venue.png", width: 100%),
+  caption: [Fig. 4. Corpus coverage by year and venue group (collection
+  scope, not field output).])
 #figure(image("fig6_arch_era.png", width: 100%),
-  caption: [Architecture mix by era. Digital loops take volume; sub-sampling
-  and cascaded loops grow; pure analog shrinks.])
+  caption: [Fig. 5. Architecture-family share by era. Digital and
+  sub-sampling loops take share from classical analog loops.])
 #figure(image("fig7_fom_category.png", width: 100%),
-  caption: [$"FoM"_"JP"$ distribution by family (n = designs with computable FoM).
-  Sub-sampling leads the median; every family has a −254 dB-or-better frontier.])
-#figure(image("fig2_jitter_spur.png", width: 100%),
-  caption: [Jitter vs. fractional spur (186 designs reporting both).])
+  caption: [Fig. 6. $"FoM"_"JP"$ distribution by family (box: quartiles;
+  points: designs). Sub-sampling leads the median; CPPLL trails it by
+  18 dB.])
+#table(columns: 5, inset: 4pt,
+  [*FoM (dB)*], [*Year/Venue*], [*Power*], [*Jitter*], [*Family*],
+  [−263.3], [2014 RFIC], [32.8 mW], [12.0 fs], [Sub-sampling, 60 GHz],
+  [−263.1], [2021 VLSI], [12.0 mW], [20.3 fs], [Sub-sampling, 19 GHz],
+  [−262.8], [2023 JSSC], [12.0 mW], [20.9 fs], [Integer-$N$, 20 GHz],
+  [−262.7], [2019 VLSI], [1.1 mW], [70.0 fs], [Injection-locked],
+  [−262.5], [2019 RFIC], [2.5 mW], [47.4 fs], [Sub-sampling, 45 GHz],
+  [−261.4], [2024 A-SSCC], [7.0 mW], [32.1 fs], [Sub-sampling, −100.6 dBc spur],
+  [−261.0], [2021 RFIC], [0.96 mW], [91.0 fs], [Fractional-$N$, FBAR ref.],
+)
+#align(center)[#text(size: 8.5pt)[Table 4. Frontier designs by recomputed $"FoM"_"JP"$. Bands and definitions as reported; see Sec. 15.]]
 
-= Oscillators, Process, and Parameters
-LC tanks still own the FoM frontier (median −247.5 dB vs. ring −235.8 dB,
-Fig. 7), but ring oscillators keep gaining share: they tune widely, scale
-with digital processes, multi-phase for free, and — inside injection-locked
-or MDLL topologies — their noise is reset before it accumulates. Median
-process node marched from 180/130 nm in the 2000s to 28 nm and below in the
-2020s, with 7-nm FinFET fractional-$N$ designs appearing by 2026; median
-output frequency rose into the 5–10 GHz range with mm-wave outliers to
-60 GHz and beyond; median reference frequency climbed from tens of MHz
-toward 100–250 MHz as crystal and reference quality became the in-band
-bottleneck; median area shrank below 0.2 mm² (Fig. 8). Spur reporting
-(Fig. 9) shows reference spurs reaching the −70 to −100 dBc class in
-sub-sampling designs — a direct dividend of removing the divider from the
-phase comparison.
+= 16.2 mmWave and Terahertz Synthesis
+Above 30 GHz the divider chain, not the oscillator, often sets power and
+jitter: prescalers at 60 GHz burn milliwatts and add their own noise, which
+is why sub-harmonic injection locking and sub-sampling — both divider-light
+— hold the mmWave frontier in the corpus (60-GHz and 45-GHz entries in
+Table 4). Quadrature generation adds a second problem: injection-locked
+quadrature oscillators and polyphase filtering trade phase accuracy against
+power, and image-rejection requirements turn I/Q phase error into a spur
+budget. Toward sub-THz, multiplier chains fed by a clean 20–30 GHz PLL are
+the pragmatic architecture — a cascaded loop in system clothing — and the
+relevant FoM must include the multiplier chain, which papers still often
+exclude.
+
+= 16.3 Modulation: Two-Point, Chirp, and Polar
+A PLL that only synthesizes CW is half a modern transmitter. Two-point
+modulation injects data at both the divider (low-pass path) and the DCO
+(high-pass path) so modulation bandwidth exceeds loop bandwidth; gain
+matching between paths, calibrated in background, sets EVM. The same
+structure generates FMCW chirps, where ramp linearity below 0.1% and
+flyback time set radar range resolution and frame rate. Digital loops own
+this territory because the modulation paths are arithmetic; analog loops
+need DACs and matching. Corpus designs increasingly report modulation
+metrics next to jitter, and we expect chirp linearity and modulation EVM to
+join the minimum reporting set for synthesizer papers.
+
+= 16.4 Lock Time, Relock, and Robustness
+Lock time is reported for a minority of corpus designs, yet it decides
+whether a loop can be used in TDD radios, duty-cycled IoT, and DVFS clock
+trees. The pattern across families is consistent: CPPLLs lock unconditionally
+and slowly; sampling and injection-locked loops lock fast within their
+capture range and not at all outside it, hence auxiliary FLLs and fast-relock
+schemes; ADPLLs lock in a programmed number of cycles and slew glitch-free,
+which is why they own DVFS. Robustness to supply droop and substrate noise
+follows a similar split — digital loops with supply-insensitive DTCs and
+ring oscillators tolerate droop that detunes LC tanks. We regard relock
+behavior after a stated disturbance as a first-class specification, on par
+with jitter, and its absence from most abstracts as a gap the field should
+close.
+
+= 16.5 Process, Voltage, and the End of Analog Scaling
+Fig. 13 shows output frequency rising and process node shrinking while area
+and median power refuse to follow. Advanced nodes help digital calibration,
+TDC logic, and divider speed; they hurt headroom, varactor $Q$, and
+flicker noise. The corpus response is visible in family share: every
+technique that moves function from analog margin to digital calibration
+gains share in newer nodes, and ring oscillators — the most scalable
+oscillator — gain share fastest. Ultra-low-voltage design (0.4 V class)
+pushes the same logic to its limit for energy harvesting. The open question
+is whether oscillator $Q$ in advanced nodes, helped by thick-metal options
+and series-resonance topologies, can keep LC loops competitive at mmWave,
+or whether injection-locked ring arrays take that territory too.
+
+= 16.6 A Designer's Checklist
+For readers choosing an architecture, the corpus supports a short checklist.
+(1) Start from the spur budget, not the jitter budget: spur, especially
+near-integer fractional spur, eliminates more families than jitter does.
+(2) Price the reference: if the FoM excludes crystal power and noise, add
+them back before comparing. (3) Demand worst-case numbers over channels
+and corners; typical-corner jitter at a friendly channel is marketing.
+(4) Budget calibration power, area, and convergence time as part of the
+loop. (5) Decide the relock requirement before choosing a sampling or
+injection-locked detector. (6) In advanced nodes, default to digital
+assistance; analog margin is the most expensive resource on the die.
+None of these steps requires new research. All of them are skipped in
+print with some regularity.
+
+
+= 16.7 Venue and Process Reading
+Venue medians in the corpus track selectivity and scope more than quality:
+ISSCC and JSSC designs cluster near the frontier because both venues select
+for records; TCAS-I/II and TVLSI carry the long tail of application-specific
+loops whose FoM is unremarkable and whose system value is real; ISCAS
+contributes volume and most of the simulated-only entries, a reminder to
+separate simulation from silicon in any comparison. Conference-to-journal
+extensions (162 designs) systematically report better numbers in the journal
+version — more channels measured, calibration added — so deduplication that
+keeps only the conference version understates the state of the art, while
+counting both overstates volume. Our venues_all field exists for exactly
+this reason.
+
+Process reading is similar. Median node shrinks across eras, but the best
+FoM at each node is nearly flat: architecture and calibration, not node,
+set the frontier, while node sets area, digital power, and integration
+density. Ring-oscillator share rises monotonically with node shrink;
+LC share holds at mmWave where tank $Q$ still pays. Supply voltage tells
+the IoT story: sub-0.5-V designs are a small, fast-growing corner whose
+FoM is poor and whose energy per lock is excellent — another case where
+the headline metric measures the wrong thing for the application.
+
+= 16.8 What Would Change Our Mind
+Three developments would revise this paper's conclusions. First, a
+detector with sub-sampling gain and PFD-class capture range at comparable
+power would obsolete the auxiliary-loop compromise and probably the CPPLL
+with it. Second, a resonator technology integrable at low cost — BAW/FBAR
+already hints at it, with a −261 dB fractional-$N$ entry in Table 4 — would
+move the reference-noise floor and re-rank families that assume a crystal.
+Third, honest worst-case spur reporting, if adopted, might reveal that
+several frontier families pay more for fractional operation than abstracts
+suggest, and re-open the integer/fractional gap we declared closed. We
+would welcome all three; the dataset is structured so each can be checked
+against the corpus rather than argued from anecdotes.
+
+
+= 16.9 Worked Example: Reading a FoM Claim
+Consider a hypothetical abstract claiming "−262 dB FoM, 40 fs jitter,
+−75 dBc fractional spur." The checklist of Section 16.6 asks: at what power
+(the FoM implies 4.0 mW if jitter is 40 fs — check the paper's power
+number includes calibration and reference buffer); over what integration
+band (40 fs over 10 kHz–30 MHz and over 1 kHz–100 MHz are different
+designs); at which channel (near-integer spur is usually 10–20 dB worse
+than the reported channel); at which corner and tuning point; and with
+what reference (a laboratory source at −170 dBc/Hz flatters any loop).
+None of these questions accuses the authors of anything. They are the
+difference between a number and a specification, and a corpus like ours —
+where the same design appears in conference and journal versions with
+different numbers — shows how much the answers move. Readers who apply
+the checklist to Table 4 will rank its entries differently from FoM alone;
+that is the point.
+
+The same discipline applies to our own medians. A family median mixes
+venues, nodes, applications, and reporting quality; it is a statement about
+the literature, not about the topology's ceiling. We report medians because
+diffusion is the story of the last decade, and frontier points because
+ceilings matter for the next one, and we have tried never to let one
+masquerade as the other.
+
+
+= 16.10 Outlook by Application
+Wireless: expect fractional-$N$ sub-sampling and cascaded loops to absorb
+mmWave LO synthesis, with spur-over-channels as the gating specification.
+Wireline: integer-$N$ SSPLL/BBPLL with multi-phase LC tanks, jitter budgets
+tightening with PAM4 baud rate. Computing: ring ADPLLs everywhere, fully
+synthesized where design time dominates. Radar: two-point modulation
+linearity and chirp agility. IoT: sub-0.5-V injection-locked and MDLL-style
+reset loops, energy per lock as the metric. Quantum: cryogenic loops whose
+bottleneck is device modeling. Across all six, calibration quality and
+reporting honesty — not a new detector — are the most valuable
+improvements available today.
+
+= 16.11 Limitations of This Survey
+Four limitations should be kept in mind. First, coverage: the corpus is a
+collection, not a census; venues and years are unevenly represented, and
+industry designs that never reach ISSCC or JSSC are invisible. Second,
+abstract-level entries for 2023–2026 lack full-text metrics, so recent-era
+medians are biased toward headline numbers. Third, keyword classification
+misassigns hybrid designs at the few-percent level (Appendix B). Fourth,
+jitter integration bands are missing for 95% of entries, so every FoM
+comparison in this paper inherits that uncertainty; we have treated FoM as
+a diffusion metric, where band differences average out, rather than a
+ranking metric, where they do not. A reader who needs a ranking for a
+specific application should filter the dataset to designs reporting bands,
+spurs, and corners, accept the smaller sample, and compare within it. The
+dataset is built to make that filtering easy, and to make its cost in
+sample size visible.
+
+= 17. Conclusions
+In summary, the charge-pump PLL lost the FoM race and kept the robustness
+race; fractional-$N$ synthesis with DTC cancellation closed the
+integer/fractional gap and made calibration the spur bottleneck; the ADPLL
+won volume, portability, and SoC clocking while paying a TDC-efficiency tax
+at the frontier; sub-sampling loops hold the best median and frontier FoM
+and are spending it on robustness; injection locking is the low-cost mmWave
+answer whose spur problem is nearly solved; bang-bang detectors win wherever
+power or voltage forbids a TDC; cascaded loops admit, usefully, that one
+loop cannot optimize everything. The frontier FoM has saturated near
+−263 dB, so the next decade's gains will show up as diffusion — median FoM,
+spur honesty, relock robustness, cryogenic and sub-0.5-V operation — rather
+than as new records. The dataset behind this paper is public and updated
+weekly; we invite corrections, additions, and the reporting discipline of
+Section 15. Hope you find this paper useful for your future research and
+work.
+
+*Acknowledgments* — This survey builds on the ETH-EECIS PLL Survey by
+Parham Davami and Taekwang Jang (MIT License), whose data subset is included
+with attribution, and follows the database-first methodology of the
+Michigan WICS Ultra-Low-Power Radio Survey. Writing style follows the
+trending-directions review format of Chan et al., J. Semicond. 2022.
+
+*References (selected)*
+[1] P. Davami and T. Jang, "Phase-Locked Loops (PLL) Performance Survey,"
+ETH-EECIS, 2025.
+[2] D. D. Wentzloff et al., Michigan WICS Ultra-Low-Power Radio Survey.
+[3] C.-H. Chan et al., "Trending IC design directions in 2022,"
+J. Semicond. 43, 071401 (2022).
+[4] F. M. Gardner, "Charge-pump phase-lock loops," IEEE Trans. Commun.
+28(11), 1980.
+[5] D. B. Leeson, "A simple model of feedback oscillator noise spectrum,"
+Proc. IEEE 54(2), 1966.
+[6] A. Hajimiri and T. H. Lee, "A general theory of phase noise in
+electrical oscillators," IEEE JSSC 33(2), 1998.
+[7] R. B. Staszewski et al., "All-digital PLL and transmitter for mobile
+phones," IEEE JSSC 40(12), 2005.
+[8] X. Gao, E. A. M. Klumperink, P. F. J. Geraedts, and B. Nauta,
+"Jitter analysis and a benchmarking figure-of-merit for phase-locked
+loops," IEEE TCAS-II 56(2), 2009.
+[9] X. Gao et al., sub-sampling PLL literature, IEEE JSSC/ISSCC 2009–2025.
+[10] M. H. Perrott, "Fractional-N frequency synthesizers," and DTC
+cancellation literature, IEEE JSSC/ISSCC 1997–2025.
+[11] S. Levantino, C. Samori, and A. L. Lacaita, phase-noise and
+bang-bang PLL literature, IEEE JSSC/TCAS 2002–2020.
+[12] Full per-design provenance, source URLs, and the complete reference
+list are in the public dataset (github.com/ai4icer/pll-survey).
+
+= Appendix A. Dataset Schema
+Each design is one row with the following fields: title, authors,
+institution, venue, venues_all, year, topic (PLL/VCO), architecture and
+technique text, process node, supply voltage, output and reference
+frequency, division ratio, tuning range, power, area, rms jitter, jitter
+integration band, phase noise at stated offsets, reference spur, fractional
+spur, lock time, simulated flag, quality flags, recomputed $"FoM"_"JP"$,
+legacy FoM as reported, source provenance, and source URL where applicable.
+The schema follows three rules. Raw values are never overwritten:
+corrections (for example the picosecond/femtosecond unit repair of
+Section 15) are applied in derived fields with a quality flag naming the
+rule. Missing is NR, never zero and never interpolated. Every derived
+number can be traced to raw fields by a released script, so a reader who
+disagrees with our FoM definition can recompute the corpus under theirs in
+minutes. VCO-only entries (90) share the schema with topic=VCO and are
+excluded from PLL statistics; they are retained because oscillator trends
+(Sec. 13) need them.
+
+= Appendix B. Classification Rules and Known Errors
+Family assignment is keyword-based over title and technique fields, most
+specific first: cascaded, sub-sampling, injection-locked, MDLL, bang-bang,
+ADPLL/DPLL, CPPLL/analog, fractional-$N$ (other), other/integer-$N$. Known
+error modes: delay-locked loops with PLL-like titles enter cascaded or
+bang-bang (two frontier entries in Table 4); resonator-referenced designs
+(FBAR/BAW) classify by loop topology although their reference is not
+silicon; hybrid analog/digital loops classify by whichever keyword appears
+first in priority order. We estimate family counts are accurate to a few
+percent and medians to well under a decibel, but individual assignments
+should be checked before citing a single design's family. The classifier is
+released so corrections can be proposed as pull requests against explicit
+rules rather than against our judgment.
+
+= Appendix C. Reproducibility
+The public repository contains the unified CSV and SQLite database, the
+enrichment list with source URLs, figure and diagram scripts, this paper's
+Typst source, and the ETH-EECIS subset with its license. Rebuilding the
+corpus runs three scripts in order (unify, append enrichment, merge
+ETH-EECIS); figures regenerate from the CSV alone. A weekly job searches
+for new PLL publications, appends verifiable entries with provenance, syncs
+the ETH-EECIS data (text only; no third-party code is executed), rebuilds,
+and reports the delta. Numbers in this paper are a snapshot of the corpus
+at submission; the repository is the living version, and where the two
+disagree the repository is newer.
+
+= Appendix D. Historical Note: Before the Corpus
+The corpus starts in 2003, but the CPPLL era it inherits began earlier:
+Gardner's charge-pump analysis (1980), the dual-modulus prescaler and
+fractional-$N$ synthesizers of the 1980s–1990s cellular build-out, and the
+delta-sigma fractional-$N$ work that made GSM-class channel resolution
+compatible with low phase noise. Two lessons from that era still hold.
+First, every architecture transition was forced by a system specification
+(channel spacing, EVM, data rate, energy per bit), never by FoM alone;
+readers forecasting the next transition should watch specifications, not
+records. Second, the winning topology was rarely the best-performing one
+in its first papers: fractional-$N$, ADPLL, and sub-sampling loops all
+spent years as curiosities with worse numbers than the incumbent before
+calibration and process scaling closed the gap. The current curiosities —
+cryogenic loops, fully synthesized DPLLs, learned calibration — deserve
+the same patience.
+
+
+#table(columns: 5, inset: 4pt,
+  [*Family*], [*n*], [*Median FoM*], [*Best FoM*], [*Direction*],
+  [Sub-sampling], [137], [−248.1], [−263.3], [Frontier; robustness next],
+  [Fractional-$N$], [59], [−245.6], [−261.0], [DTC linearity-bound],
+  [Injection-locked], [76], [−244.0], [−262.7], [Spur nearly solved],
+  [Cascaded], [41], [−243.1], [−261.9], [Fastest riser],
+  [MDLL], [20], [−241.8], [−254.2], [Ingredient, not rival],
+  [Other/int-$N$], [189], [−240.5], [−262.8], [Mixed bag],
+  [Bang-bang], [65], [−240.1], [−261.7], [Efficiency winner],
+  [ADPLL/DPLL], [352], [−237.2], [−258.5], [Volume winner],
+  [CPPLL/analog], [258], [−229.8], [−261.9], [Robustness winner],
+)
+#align(center)[#text(size: 8.5pt)[Table 1. Family summary. FoM in dB, recomputed uniformly; median over designs reporting power and jitter.]]
+
+
+= 4. Charge-Pump PLL: The Workhorse
+#figure(image("diag_cppll.png", width: 100%))
+The CPPLL, which adopts a phase/frequency detector (PFD) with unlimited
+phase and frequency detection range, is simple and robust. Thus, it is
+widely used especially in industry. However, the low PFD gain, only $1/2pi$,
+makes the in-band phase noise (mainly contributed by the charge pump)
+difficult to suppress: a low-noise CP with large current is required, which
+costs power and area, and the loop-filter capacitor — often the largest
+passive on chip — scales poorly. In our corpus the CPPLL is the second
+largest family (258 designs) but its median FoM, −229.8 dB (n=92), trails
+every other family by 7–18 dB, and its share falls steadily across eras
+(Fig. 5). Its best point, −261.9 dB, shows the topology is not incapable of
+femtosecond jitter; it is simply expensive to get there.
+
+Three techniques extended the CPPLL's life. Reference-frequency multipliers
+raise the comparison rate, widening usable bandwidth and diluting CP noise.
+Time-amplifying phase detectors raise effective PD gain before the CP.
+Sampling and sub-sampling detectors (Sec. 7) replace the PFD altogether
+while keeping the analog filter. Meanwhile the classical CPPLL absorbed
+digital assistance: capacitor-bank calibration, CP mismatch trimming that
+cuts static mismatch from above 5% to below 0.2% and reference spurs below
+−70 to −85 dBc, and seamless sub-band switching for PVT tracking. The 2025
+ISSCC 15.8-fs CPPLL at 13 GHz with −98.5 dBc reference spur is the clearest
+recent proof that a well-assisted analog loop still sets records.
+
+Evolution within the family is instructive. Early corpus CPPLLs are
+integer-$N$ wireless synthesizers whose design effort went into CP matching
+and filter area. The middle era adds capacitor-bank VCOs, fractional-$N$
+operation, and background calibration; the recent era adds sampling
+detectors, reference multipliers, and time amplification while keeping the
+analog filter. At each step the topology name stayed the same and the
+circuit content changed — which is why family medians move slowly even when
+the family's best designs move fast. Designers evaluating a CPPLL today are
+really evaluating how much digital assistance they are willing to add to it.
+
+Actually, the CPPLL is still the most widely used architecture in industry.
+The main reason is that the unlimited locking range makes it robust to any
+disturbance, whereas sampling and injection-locked loops risk losing lock
+and need auxiliary settling. Fast-relock techniques are narrowing that gap,
+but for a product team the CPPLL's failure modes are known, its models are
+closed-form, and its lock is unconditional. In summary, the CPPLL lost the
+FoM race and kept the robustness race; expect it to persist wherever lock
+guarantees outrank the last 10 dB of FoM, and to keep borrowing digital
+calibration to stay competitive.
+
+= 5. Fractional-$N$ Synthesis and DTC Cancellation
+#figure(image("diag_frac.png", width: 100%))
+Integer-$N$ synthesis forces a bad choice: fine channel resolution needs a
+low reference frequency, which caps loop bandwidth and multiplies reference
+noise by a large $N$. Fractional-$N$ synthesis breaks the choice by toggling
+a multi-modulus divider under delta-sigma modulator (DSM) control, shaping
+quantization error to high offset frequencies where the loop filters it.
+Higher DSM order steepens the shaping slope but raises out-of-band noise and
+risks limit cycles; insufficient dithering leaves fractional tones.
+
+The modern answer is cancellation, not filtering. A digital-to-time
+converter (DTC) delays the reference or feedback edge by the predicted
+quantization error, aligning edges at the detector so the loop sees only the
+residual. Effectiveness then hinges on DTC gain accuracy and linearity:
+integral nonlinearity folds shaped quantization noise back in-band and
+produces fractional spurs, worst near integer channels. Background LMS
+calibration correlates phase error with the known DSM sequence to track DTC
+gain over PVT without interrupting lock; piecewise-linear pre-distortion and
+dynamic element matching attack INL. In the corpus, fractional-$N$ (other)
+shows a strong median FoM of −245.6 dB (n=29) and best −261.0 dB — but only
+18% of all designs report fractional spurs at all, and near-integer worst
+cases are reported rarer still, so the family's true spur cost is
+understated in the literature (Sec. 15).
+
+A note on DSM order and dithering is warranted. Third-order MASH and
+single-loop modulators dominate the corpus; higher order appears where
+loop bandwidth is wide enough to filter the shaped noise, and disappears
+where near-integer spurs dominate, because aggressive shaping folds harder
+through DTC nonlinearity. Dithering trades a slightly higher noise floor
+for tone suppression, a trade most wireless designs now take. The practical
+frontier is therefore not modulator order but the joint optimization of
+modulator, DTC range, and calibration bandwidth — a co-design problem that
+papers still usually report as three separate choices.
+
+The integer/fractional gap is closing. A decade ago fractional-$N$ loops
+paid several dB of FoM and 10–20 dB of spur for their resolution; with
+calibrated DTCs the FoM penalty is now within measurement and reporting
+noise, and state-of-the-art fractional designs (57.3 fs at ISSCC 2024;
+118 fs in 7 nm in 2026) sit on the same frontier as integer-$N$ ones. What
+remains is verification burden: spur performance must be proven across all
+channels, including the near-integer ones nobody puts in the abstract. In
+summary, fractional-$N$ with DTC cancellation is the default synthesizer for
+wireless; its frontier is set by DTC linearity and calibration convergence,
+not by the DSM.
+
+= 6. All-Digital PLL
+#figure(image("diag_adpll.png", width: 100%))
+Digital PLL is getting more popular due to its scalability in advanced CMOS
+and design portability between technologies. The ADPLL replaces PFD, CP, and
+RC filter with a time-to-digital converter (TDC), digital loop filter, and
+digitally controlled oscillator (DCO). It is the largest family in the corpus
+(352 designs) and the fastest growing. Its median FoM, −237.2 dB (n=169),
+sits mid-pack; its best, −258.5 dB, trails the frontier by about 5 dB. That
+gap has a clear cause: for low-jitter design a high TDC resolution is
+required for high PD gain, and a high-resolution TDC with low thermal and
+flicker noise is usually power hungry. The first sub-50-fs TDC-based PLL
+burned 56 mW doing it.
+
+TDC architecture is therefore the family's central trade. Vernier TDCs use
+two delay chains of slightly different stage delay to reach sub-gate
+resolution at the cost of length, latency, and mismatch sensitivity. Gated
+ring-oscillator TDCs accumulate phase only while gated, shaping quantization
+noise to first order. Phase-interpolation and sub-gate schemes subdivide a
+reference or DCO period; bang-bang and time-mode detectors abandon multi-bit
+resolution entirely (Sec. 10). On the oscillator side, the DCO partitions
+tuning into coarse, medium, and fine banks; the finest step sets frequency
+quantization noise, and too coarse a step creates limit cycles that
+sigma-delta dithering must break up. The digital filter adds its own
+constraints: sampled-data delay erodes phase margin as bandwidth approaches
+the reference rate, and accumulator truncation creates limit cycles of its
+own.
+
+Portability deserves a quantitative remark. Several corpus ADPLLs report
+the same design migrated across two or three nodes with only the DCO and
+TDC re-characterized, something no analog loop in the corpus claims. For
+product families spanning nodes, that reuse can outweigh several dB of FoM.
+The countervailing trend is hybridisation: the best recent digital loops
+borrow analog gain (sampling detectors, DTCs, analog fine-tuning paths)
+until the analog/digital boundary is a matter of taste. We classify by
+detector and filter implementation, but readers should expect the boundary
+to keep dissolving.
+
+What the ADPLL buys with its FoM penalty is everything else: no large filter
+capacitor, exact portability, programmable bandwidth and damping, two-point
+modulation for polar transmitters and FMCW chirps, glitch-free frequency
+slewing for DVFS, and calibration that is software. For SoC clocking, where
+jitter budgets are picoseconds and area and slew matter more, it has already
+won. In summary, the ADPLL is the volume architecture of the field; its
+research frontier is TDC efficiency — resolution per milliwatt — and
+hybrid detectors that borrow analog gain without giving up digital control.
+
+= 7. Sub-Sampling PLL
+#figure(image("diag_sspll.png", width: 100%))
+The SSPLL adopts a sub-sampling phase detector (SSPD) to sample the VCO
+output signal directly for phase detection, and thus achieves high PD gain,
+as the SSPD gain equals the slope of the VCO output. There is no divider in
+the phase path, so detector noise is not multiplied by $N$; in-band noise
+falls by roughly $20 log N$ relative to a CPPLL at equal detector power.
+The sampling PLL (SPLL) variant samples the sharp edge of a divider output,
+keeping most of the gain with a much wider detection range. Thanks to the
+high PD gain, SSPLLs dominate the state of the art: in our corpus they hold
+the best median FoM of any family, −248.1 dB (n=100), the corpus-best
+−263.3 dB, and several of the top ten points overall, including 20.3 fs at
+19 GHz (2021) and 32.1 fs with −100.6 dBc reference spur (2024). The
+15.8-fs 2025 design and the 20.9-fs 2023 JSSC design confirm the family
+still sets the jitter frontier.
+
+Fractional-$N$ sub-sampling is the family's active frontier. Combining
+SSPD gain with DTC cancellation is natural — both operate on edge timing —
+but the SSPD's narrow linear range makes quantization-error cancellation
+harder to calibrate, and several recent designs use dual-loop or cascaded
+arrangements to separate fractional synthesis from sub-sampling clean-up.
+Where that separation is done well, fractional spurs below -70 dBc coexist
+with sub-50-fs jitter; where it is not, the spur numbers in the abstract
+come from friendly channels. Section 15's reporting proposal applies with
+special force here.
+
+To relax the power and area issue, digital sub-sampling PLLs (D-SSPLL/
+D-SPLL) digitize the SSPD output with a low-resolution ADC — including the
+1-bit bang-bang detector — sampled at the reference rate. They combine the
+SSPLL's high PD gain with the DPLL's small area, achieving FoM between
+−250 and −253 dB in recent reports and closing much of the analog–digital
+gap. The costs of the family are known: the SSPD's linear range is a
+fraction of a VCO period, so frequency lock needs an auxiliary loop or FLL;
+sampling kickback and reference feedthrough create spurs that isolation
+techniques (the 2024 design's isolated, gain-doubled SSPD is representative)
+must suppress; and relock after disturbance is slower than a CPPLL's.
+
+In summary, both analog and digital sampling/sub-sampling PLLs are popular
+for low-jitter low-power design because the analog SSPLL achieves the best
+FoM and lowest jitter, while the digital variant reduces the performance gap
+with smaller area. The family's next bottleneck is not gain but robustness:
+fast relock, spur isolation, and fractional-$N$ operation without giving the
+gain back.
+
+= 8. Injection-Locked PLL and Clock Multiplier
+#figure(image("diag_ilpll.png", width: 100%))
+The ILPLL/ILCM is a low-cost solution to achieve low-jitter performance by
+simply injecting a clean reference pulse into the oscillator, simultaneously
+suppressing in-band and oscillator phase noise: each injection resets the
+oscillator phase before noise accumulates, which is equivalent to a very
+wide effective bandwidth obtained without a wide loop. Adler's equation sets
+the locking range proportional to injection strength; stronger injection
+widens range and suppression but worsens reference spur and pulling. In the
+corpus, injection-locked designs (76) reach median FoM −244.0 dB (n=48) and
+best −262.7 dB — a 0.2-mW, 70-fs design whose authors claim −270 dB under a
+normalized FoM definition, a reminder to check definitions (Sec. 15).
+State-of-the-art ILPLLs achieve sub-70-fs jitter and below −250 dB FoM above
+20 GHz, which makes the family attractive for mmWave LO generation where
+dividers are expensive and jitter budgets are brutal.
+
+Injection strength is the family's central knob and its central
+compromise. Weak injection preserves spur and oscillator noise but locks
+narrowly and suppresses little; strong injection suppresses broadly and
+spurs accordingly. Sub-harmonic injection, pulse shaping, and
+injection-time alignment all try to decouple suppression from spur, with
+measurable success in the recent corpus. Arrays of coupled injection-locked
+oscillators for mmWave beamforming are the natural extension: phase
+shifting by injection control, with the PLL providing a common clean
+reference. We expect ILPLL techniques to diffuse into beamformer LO
+distribution even where the headline synthesizer remains a different family.
+
+The main drawback is spur level, worse than other low-jitter PLLs because
+the injection itself is a periodic disturbance. Recent spur-reduction work
+— injection-time self-alignment, desensitized detectors, pulse shaping —
+pushes ILCM spurs below −70 dBc, comparable with other low-spur loops. A
+background PLL or frequency-tracking loop is still needed to hold the
+free-running frequency inside the locking range over PVT. In summary, spur
+reduction makes the ILPLL/ILCM attractive as a low-cost clock generator,
+especially at mmWave; its frontier is spur and locking-range co-design, and
+its natural partner is a slow, robust CPPLL or ADPLL that keeps it centered.
+
+= 9. Multiplying DLL and Reference Oversampling
+#figure(image("diag_mdll.png", width: 100%))
+The MDLL replaces the oscillator with a delay line whose output is
+periodically replaced by a clean reference edge, so jitter accumulates over
+only $N$ cycles before reset. It is a small family in the corpus (20
+designs, median FoM −241.8 dB, best −254.2 dB) but a conceptually important
+one: it shows that phase resetting, not feedback gain, can bound jitter, an
+idea injection locking and reference oversampling both reuse. MDLL spurs
+from delay-line mismatch at the reset rate, and the need for a clean
+reference edge, limit its range; it remains strong for clock multiplication
+in wireline and memory interfaces where the reference is already clean.
+
+#figure(image("diag_ros.png", width: 100%))
+The MDLL's modern descendants are worth distinguishing from the original.
+Reference-oversampling and phase-reset techniques inside digital loops use
+the MDLL insight — bound the accumulation interval — without a physical
+delay line, and several corpus designs labelled ADPLL or SSPLL are, in
+noise terms, MDLLs with feedback. Classification by block diagram will
+keep missing this; classification by noise-accumulation mechanism would
+group MDLL, ILPLL, and ROS together as reset-based loops, against
+gain-based loops (CPPLL, SSPLL) and quantization-based loops (ADPLL,
+bang-bang). That regrouping, which the released data supports, may be the
+more predictive taxonomy for the next decade.
+
+Reference oversampling (ROS) attacks the same limit from the detector side:
+compare phase several times per reference period, using multi-phase
+reference edges, so the loop can run wider bandwidth at equal stability and
+suppress oscillator noise further. Combined with sub-sampling detection and
+DTC-based fractional operation, ROS is one of the clearest current trends in
+the corpus's newest entries, and cascaded loops (next section) often use an
+oversampled first stage. In summary, MDLL and ROS are less competitors to
+the main families than ingredients: phase resetting and faster comparison
+now appear inside SSPLLs, ILPLLs, and cascaded designs alike.
+
+= 10. Bang-Bang PLL
+#figure(image("diag_bbpll.png", width: 100%))
+Limit-cycle behaviour sets the family's jitter floor in a way designers
+can compute: the product of DCO frequency step, loop delay, and update rate
+bounds the steady-state dither, and corpus designs that report these three
+numbers predict their jitter well. Multi-level extensions (2-bit and 3-bit
+flash detectors) buy back linearity at modest power and blur into TDC
+territory; gain-calibrated bang-bang loops estimate their own describing-
+function gain in background and hold bandwidth constant over jitter and
+PVT. The family's efficiency advantage is largest exactly where other
+detectors are weakest — highest frequency, lowest voltage — so its share
+should keep rising with mmWave and near-threshold design.
+
+The bang-bang PLL replaces the multi-bit detector with a one-bit comparator:
+the loop knows only the sign of the phase error. The detector gain is
+nonlinear — inversely proportional to input jitter — so the loop
+self-adjusts its bandwidth, and analysis needs describing-function or
+stochastic methods rather than Gardner's model. The payoff is a detector of
+near-zero power and area that works at the highest frequencies and lowest
+voltages, which is why BBPLLs appear in SerDes CDRs, digital sub-sampling
+loops, and ultra-low-voltage designs. In the corpus the family (65 designs)
+reaches median FoM −240.1 dB (n=38) and best −261.7 dB, respectable numbers
+for a one-bit detector. Its costs are limit-cycle jitter set by the DCO step
+and loop delay, and gain variation with jitter that complicates spur and
+stability guarantees. Dithering, multi-level (flash) extensions, and
+gain-calibration loops soften all three. In summary, the BBPLL is the
+detector of last resort that keeps winning on efficiency; expect it wherever
+power or voltage forbids a real TDC, increasingly paired with DTC fractional
+cancellation.
+
+= 11. Cascaded PLL
+#figure(image("diag_cascaded.png", width: 100%))
+Cascaded design has its own failure modes. Spur from the first stage
+inside the second stage's bandwidth passes unattenuated; reference feedthrough
+between stages on a shared die is a layout problem before it is a circuit
+problem; and total power is the sum of two loops, so cascaded FoM only wins
+when each stage is genuinely simpler than the single loop it replaces. The
+corpus's successful cascaded designs share a pattern: first stage optimized
+for spur and resolution, second for jitter, with the interface frequency
+chosen where both are comfortable. That pattern, more than any single
+circuit, is the family's contribution.
+
+Cascading splits the synthesis problem: a first loop multiplies the reference
+to a clean intermediate frequency (or performs fractional synthesis with
+quantization-noise cancellation), and a second, wider-bandwidth loop cleans
+up or multiplies further. Each stage strikes its own noise balance, the
+second stage's reference is already low-noise, and quantization error from
+the first can be cancelled in the second. The family is small (41 designs)
+but strong: median FoM −243.1 dB (n=28), best −261.9 dB, and
+over-represented among 2023–2026 entries, including a 2026 cascaded
+sub-sampling design at 157 fs with −73 dBc spur. Cascading also matches how
+systems are actually built — a crystal-referenced synthesizer feeding
+per-lane SerDes PLLs is a cascaded architecture whether or not the papers
+say so. The costs are area, power overhead of the first stage, and spur
+management between stages. In summary, cascaded loops are the pragmatic
+frontier: less a new detector than a system-level admission that one loop
+cannot optimize reference noise, oscillator noise, and spur at once.
+
+= 12. Integer-$N$ vs. Fractional-$N$: The Closing Gap
+Fig. 7 plots jitter against fractional spur for the 186 designs reporting
+both. Two facts stand out. First, the frontier is shared: fractional designs
+now reach the same jitter as integer ones at comparable power. Second, the
+cloud is sparse exactly where a system designer needs density — below
+−70 dBc fractional spur at sub-100-fs jitter — because most papers report
+one spur number at one channel, if any. The historical gap (fractional =
+several dB worse FoM, much worse spur) has narrowed to a reporting gap. We
+expect the next standard of comparison to be worst-case spur over all
+channels including near-integer, stated next to jitter in the abstract;
+designs that cannot state it will be assumed not to have measured it.
+
+#figure(image("fig2_jitter_spur.png", width: 100%),
+  caption: [Fig. 7. Jitter vs. fractional spur (n=186 reporting both). The
+  frontier is shared between integer- and fractional-$N$; the sparse corner
+  is a reporting gap.])
+#figure(image("fig12_cat_fom_era.png", width: 100%),
+  caption: [Fig. 8. Median FoM trajectory by family and era. All families
+  improve; sub-sampling leads throughout; CPPLL improves slowest.])
+#figure(image("fig13_cat_power_jitter.png", width: 100%),
+  caption: [Fig. 9. Median power and median jitter by family. Families
+  occupy different operating points, not just different efficiencies.])
+
+= 13. Critical Building Blocks
+*Oscillators.* Fig. 10 compares LC and ring designs in the corpus: median
+FoM −247.5 dB (n=182) vs. −235.8 dB (n=147). The 12 dB gap is smaller than
+the raw oscillator FoM gap of Sec. 2 because ring loops compensate with
+bandwidth and injection — and ring share keeps rising because area, tuning
+range, multi-phase outputs, and magnetic immunity matter. LC design has
+moved to switched-capacitor sub-banding (keeping analog $K_"VCO"$ at
+10–50 MHz/V over 15–40% total range), multi-core and transformer-coupled
+tanks, class-F harmonic shaping, and series-resonance VCOs, which decouple
+device swing from the supply and buy 3–6 dB of phase noise at the cost of
+passive footprint and mode-ambiguity risk. Fig. 11 shows tuning range
+against jitter: wide range and low jitter remain antagonistic, and designs
+claiming both should be read for which one is typical-corner. Fig. 12 shows
+area against process node; area does not scale with node, because inductors
+and filter capacitors do not scale — a quiet argument for digital and ring
+architectures in advanced CMOS.
+
+*Calibration.* Background calibration is now a building block, not an
+afterthought. LMS loops track DTC gain and INL, CP mismatch, TDC gain, and
+DCO bank steps against PVT drift without interrupting lock; convergence
+time and steady-state coefficient jitter trade through the step size, and
+segmented calibration cuts convergence from millions of cycles to tens of
+thousands. Seamless gear-shifting moves coarse banks while feedforward steps
+the fine bank, avoiding phase hits during temperature excursions. The
+pattern to note: calibration quality, not detector topology, increasingly
+sets the spur floor, and calibration power/area is rarely included in the
+headline FoM. We recommend reporting it.
+
+*Reference path.* Crystal and reference noise is the first noise source in
+many low-jitter budgets, which is why PLL–crystal co-design (63.3 fs
+including XO power and noise, ISSCC 2025) and reference multipliers matter:
+a FoM that excludes the reference it requires is not comparable to one that
+includes it.
 
 #figure(image("fig11_oscillator.png", width: 100%),
-  caption: [Left: ring share among oscillator-known designs. Right: FoM
-  distribution, LC vs. ring.])
+  caption: [Fig. 10. LC vs. ring oscillator designs: median FoM −247.5 vs.
+  −235.8 dB. Ring share rises despite the gap.])
+#figure(image("fig14_tuning_jitter.png", width: 100%),
+  caption: [Fig. 11. Tuning range vs. jitter. Wide range and low jitter
+  remain antagonistic.])
+#figure(image("fig15_area_process.png", width: 100%),
+  caption: [Fig. 12. Area vs. process node. Inductors and filter capacitors
+  do not scale; neither does PLL area.])
 #figure(image("fig8_params_year.png", width: 100%),
-  caption: [Median process, output/reference frequency, and area by year.])
-#figure(image("fig10_spur_year.png", width: 100%),
-  caption: [Median and best reported spur levels by year.])
+  caption: [Fig. 13. Median power, area, process node, and output frequency
+  by year. Frequency rises, node shrinks, area does not.])
+#figure(image("fig9_jitter_year.png", width: 100%),
+  caption: [Fig. 14. Best and median jitter by year: 174 fs (2015) to
+  15.8 fs (2025) at the frontier; 665 fs to 76 fs at the median.])
 
-= New Structures to Watch
-*Cascaded quantization-noise cancellation* (above) is the clearest 2020s
-structural advance. *PLL–crystal co-design* (63.3 fs, −255.2 dB FoM including
-XO power/noise, ISSCC 2025) reframes the optimization boundary: the reference
-is part of the loop. *Series-resonance VCOs* enabled the 15.8 fs CPPLL record
-with −98.5 dBc reference spur. *Supply-insensitive DTCs* (69 fs under
-10 mVpp ripple, ISSCC 2026) target the real SoC environment rather than the
-quiet bench. *Ultra-low-voltage loops* (0.4 V, 236 fs, 0.74 mW, ISSCC 2023)
-serve energy-harvesting radios. *Cryogenic PLLs* for quantum computing
-(19.4 fs-class cryo-CMOS fractional-$N$ CPPLL, JSSC 2026) open a temperature
-regime where device physics, not just circuits, must be re-derived.
-*Fully synthesized DPLLs* — standard-cell-only loops — trade peak FoM for
-design automation, aligning PLLs with digital flows and AI-assisted
-calibration.
+= 14. Application Pull
+Table 2 gathers typical requirements. Wireless LO synthesis (sub-6 GHz and
+mmWave) wants 30–200 fs jitter, −65 to −85 dBc spurs, 5–20 µs TDD switching,
+and fine fractional resolution: fractional-$N$ SSPLL/DPLL territory. SerDes
+wants 40–120 fs, integer-$N$ spectral purity, multi-phase accuracy, and
+deterministic jitter below 0.5 ps peak-to-peak: SSPLL/BBPLL with LC tanks.
+SoC DVFS clocking wants 0.5–3 ps, microsecond glitch-free slewing, and
+supply-noise rejection: ring ADPLL, unopposed. FMCW radar wants chirp
+linearity below 0.1% over gigahertz sweeps: two-point-modulated fractional
+loops. IoT wants sub-milliwatt, sub-0.5-V, microsecond wake-up: the corpus's
+0.4-V and sub-mW designs, often injection-locked ring loops. Cryogenic
+quantum control wants 50–200 fs at 4 K inside ~10 mW: a small but growing
+corpus corner where device models, not architectures, are the bottleneck.
+The pattern: no family serves two rows of Table 2 best, which is why the
+field keeps all nine.
 
-= A Reporting Audit
-Fig. 10 is the survey's cautionary core. Process (81%) and power (78%) are
-usually stated; jitter appears in 51%, output frequency in 39%, reference
-spur in 24%, fractional spur in 18%, and jitter integration bandwidth in
-just 5%. Without integration bounds, "100 fs" claims are incomparable;
-without worst-case near-integer fractional spurs, fractional-$N$ comparisons
-reward benign channels. Auditing flagged entries also exposed a systematic
-unit error — picosecond jitter entered as femtoseconds, fabricating a
-−286 dB FoM (60 dB distortion; 11 entries corrected, verified against the
-original papers). We recommend a minimum checklist: jitter with integration
-bounds and reference-noise treatment; worst-case fractional and reference
-spurs; power breakdown including dividers/buffers/reference; exact FoM
-formula.
+#table(columns: 4, inset: 4pt,
+  [*Application*], [*Typical topology*], [*Jitter*], [*Spur*],
+  [5G/6G LO], [Frac-$N$ SSPLL/DPLL + LC], [30–200 fs], [−65…−85 dBc],
+  [SerDes 112/224G], [SSPLL/BBPLL + LC], [40–120 fs], [−60…−75 dBc],
+  [SoC DVFS], [ADPLL + ring], [0.5–3 ps], [−45…−60 dBc],
+  [FMCW radar], [Two-point frac-$N$], [50–150 fs], [−60…−75 dBc],
+  [IoT/BLE], [Frac ADPLL / IL ring], [0.8–3 ps], [−50…−65 dBc],
+  [Quantum 4 K], [Cryo frac-$N$ + LC], [50–200 fs], [−65…−80 dBc],
+)
+#align(center)[#text(size: 8.5pt)[Table 2. Application requirements (orders of magnitude).]]
+
+= 15. Reporting Audit: What the Literature Does Not Say
+Fig. 15 shows reporting rates across the corpus: power 78%, process 81%,
+area 58%, jitter 51%, output frequency 39%, reference spur 24%, fractional
+spur 18%, jitter integration bandwidth 5%. A jitter number without its
+integration band is not a specification; it is an advertisement. Bands in
+the subset that states them range from 1 kHz–100 MHz to 10 kHz–30 MHz, a
+spread worth several dB of FoM. Reference-noise de-embedding is stated
+rarer still.
+
+Two failure modes deserve naming. First, unit mixing: in source tables we
+found rms jitter entered in picoseconds into femtosecond columns, producing
+FoM values 60 dB too good (−285 dB); eleven such entries were caught by a
+physical-plausibility screen (FoM below −265 dB) and verified against the
+original papers. Any survey or comparison table that copies FoM without
+recomputing it from power and jitter will inherit errors of exactly this
+size. Second, definition mixing: normalized FoM ($"FoM"_N$, $"FoM"_T$) and
+jitter–power FoM differ by 5–15 dB on the same design, and abstracts
+routinely quote the better one without the subscript. Our corpus stores
+them separately; readers should demand the same of comparison tables.
+
+We propose a minimum reporting set for PLL papers: jitter with integration
+band and reference source stated; worst-case fractional and reference spur
+over channels including near-integer; lock/relock time; tuning range with
+the corner at which jitter was measured; calibration power and area
+included or explicitly excluded; FoM definition written out. None of this
+costs silicon. All of it costs the option to look better than the design is.
 
 #figure(image("fig4_reporting.png", width: 100%),
-  caption: [Reporting rates across 1,197 designs. The metrics needed for fair
-  comparison are the least reported.])
+  caption: [Fig. 15. Reporting rate per parameter (1,197 designs).
+  Integration bandwidth: 5%. Fractional spur: 18%.])
+#figure(image("fig10_spur_year.png", width: 100%),
+  caption: [Fig. 16. Best reported reference and fractional spurs by year.
+  Spur frontier improves slowly; reporting rate is the real limit.])
 #figure(image("fig5_venues.png", width: 100%),
-  caption: [Corpus by primary venue, 2003–2026.])
+  caption: [Fig. 17. Designs per venue in the corpus.])
 
-= Outlook
-Three forces will shape the next decade. *Frequency*: 6G and sensing push
-carriers to mm-wave and sub-THz, where injection locking, harmonic
-multiplication, and cascaded synthesis replace divider-heavy loops, and
-where a 100-fs jitter budget is a smaller fraction of the period than ever.
-*Integration*: chiplet and 3-D systems need distributed, deskewed,
-fast-locking clocking; SerDes roadmaps demand sub-100-fs random jitter with
-deterministic spur control; silicon photonics invites optoelectronic PLLs
-locked to optical combs. *Intelligence*: background calibration is already
-the difference between families' medians and frontiers; ML-assisted
-calibration, aging/PVT compensation, and fully synthesized DPLLs will move
-that advantage from hero designs to every design. The century-old loop will
-keep its form — compare phase, filter, steer an oscillator — while every
-block inside it is reinvented again.
+= 16. New Structures Worth Watching
+*Cascaded quantization-noise cancellation* (Sec. 11) is the clearest current
+trend: cancel DSM error in a second stage rather than filtering it, and the
+fractional spur problem becomes a matching problem. *PLL–crystal co-design*
+moves the reference inside the FoM boundary and already holds a 63.3-fs
+result including XO power. *Series-resonance and multi-core VCOs* attack
+the oscillator FoM ceiling directly. *Supply-insensitive DTCs* (69 fs,
+2026) remove the supply-noise term that calibration cannot track.
+*Ultra-low-voltage loops* at 0.4 V and below serve energy-harvesting radios.
+*Cryogenic PLLs* for quantum control are a small corpus corner with
+outsized growth potential, gated by device modeling at 4 K. *Fully
+synthesized DPLLs* — standard-cell loops with no custom analog — trade FoM
+for design time, which for many SoCs is the right trade. Finally,
+*AI-assisted calibration* is beginning to appear as learned pre-distortion
+of DTC and CP nonlinearity; we expect it to merge with LMS calibration
+rather than replace it, because the physics being calibrated does not care
+how the coefficients were found.
 
-= Conclusion
-From Huygens' pendulums to 15.8 fs synthesis, the PLL survived by absorbing
-each era's technology: tubes, bipolar, CMOS, digital signal processing, and
-now calibration intelligence. Quantitatively, 2003–2026 brought a 23 dB
-median FoM improvement, a saturated −263 dB frontier, sub-sampling's rise to
-FoM leadership, digital loops' volume dominance, and cascaded architectures'
-emergence. The binding constraint on comparability is reporting discipline.
-We release the dataset and scripts as a living benchmark, updated weekly.
+= 16.1 Era-by-Era Reading of the Corpus
+Table 3 splits the corpus into four eras. Three trends deserve emphasis.
+First, median jitter collapsed by an order of magnitude (1,350 fs in
+2003–2009 to 130 fs in 2020–2026) while median power barely moved
+(17.6 mW to 12.3 mW, with a dip to 8.1 mW in 2015–2019): the field spent
+its efficiency gains on jitter, not on power. Second, the best FoM of each
+era is nearly constant after 2010 (−263.3, −262.7, −263.1 dB), confirming
+frontier saturation; the 2003 DAC self-biased multiplier at −261.9 dB is a
+useful reminder that wide-bandwidth analog loops were already excellent
+before the digital turn, and that some early numbers deserve the same
+integration-band skepticism as recent ones. Third, median FoM improved
+21 dB across eras while best FoM improved 1 dB. Any review that plots only
+records will conclude the field is stagnant; any that plots medians will
+conclude it is transformed. Both are true, about different things.
 
-*Acknowledgments* — Methodology inspired by the Michigan WICS Ultra-Low-Power
-Radio Survey. 169 designs and 45 field completions derive from the ETH-EECIS
-PLL Survey by Parham Davami and Taekwang Jang (MIT License); cite their
-survey when using those entries.
+#table(columns: 6, inset: 4pt,
+  [*Era*], [*n*], [*Median FoM*], [*Best FoM*], [*Median jitter*], [*Median power*],
+  [2003–2009], [178], [−225.7], [−261.9], [1,350 fs], [17.6 mW],
+  [2010–2014], [321], [−229.2], [−263.3], [1,400 fs], [13.2 mW],
+  [2015–2019], [333], [−237.2], [−262.7], [508 fs], [8.1 mW],
+  [2020–2026], [327], [−247.1], [−263.1], [130 fs], [12.3 mW],
+)
+#align(center)[#text(size: 8.5pt)[Table 3. Era statistics (clean subset). FoM in dB.]]
 
-*References (selected)* — [1] H. de Bellescize, L'Onde Électrique, 1932.
-[2] F. M. Gardner, Phaselock Techniques. [3] G.-C. Hsieh and J. C. Hung,
-"Phase-Locked Loop Techniques — A Survey," IEEE Trans. Ind. Electron., 1996.
-[4] R. B. Staszewski et al., all-digital PLL, ISSCC/JSSC 2004–2005.
-[5] Michigan WICS, Ultra-Low Power Radio Survey. [6] P. Davami and T. Jang,
-ETH-EECIS PLL Survey, 2025. [7] Z. Zhang, "CMOS PLLs in ISSCC 2023,"
-J. Semicond., 2023. [8] Dataset/code: github.com/ai4icer/pll-survey.
-Per-design provenance is stored in the released CSV/SQLite.
+Table 4 lists the frontier designs. Read it with Section 15 in mind: two
+entries are delay-locked loops caught by the classifier, one is FBAR/BAW
+resonator-driven rather than a pure silicon oscillator, and integration
+bands differ. The table is a starting point for reading, not a podium.
+
 ]
