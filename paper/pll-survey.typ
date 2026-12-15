@@ -33,7 +33,7 @@ reference-oversampling loops. The median jitter–power FoM improved 23 dB
 between 2010 (−227 dB) and 2025–2026 (−250 dB) while the frontier saturated
 near −263 dB; sub-sampling loops hold the best median FoM (−248 dB), digital
 loops dominate volume (352 designs), and ring oscillators keep gaining share
-despite a 12 dB median FoM deficit to LC tanks. A reporting audit finds the
+despite a 7 dB median FoM deficit to LC tanks. A reporting audit finds the
 jitter integration bandwidth stated for only 5% of designs and fractional
 spurs for 18%. New structures — cascaded quantization-noise cancellation,
 PLL–crystal co-design, series-resonance VCOs, supply-insensitive DTCs, and
@@ -80,7 +80,7 @@ structures and draw conclusions.
 One observation frames the whole paper. The best FoM reported each year has
 sat between −258 and −263 dB since 2014 (Fig. 2): the frontier is saturated.
 The median design, however, improved from −227 dB in 2010 to −250 dB in
-2025–2026, and median jitter fell from 665 fs to 76 fs. Progress in the last
+2025–2026, and median jitter fell from 1,275 fs in 2010 to 76 fs in 2025. Progress in the last
 decade is therefore mostly diffusion. Techniques that were records in 2014
 are routine in 2025, and the interesting question for each family is not its
 best point but its slope, its volume, and the bottleneck that keeps its
@@ -165,7 +165,7 @@ provenance, and the corpus is updated weekly.
 
 Families are assigned by keyword classification over title and technique
 fields, most specific label first; the classifier is released with the data.
-Counts: ADPLL/DPLL 352, CPPLL/analog 258, other/integer-$N$ 189, sub-sampling
+Counts: ADPLL/DPLL 352, CPPLL/analog 258, other/integer-$N$ 188, sub-sampling
 137, injection-locked 76, bang-bang 65, fractional-$N$ (other) 59, cascaded
 41, MDLL 20. Overlap is real — a bang-bang fractional-$N$ DPLL is three
 families at once — so family statistics are centers of gravity, not
@@ -380,29 +380,45 @@ Michigan WICS Ultra-Low-Power Radio Survey. Writing style follows the
 trending-directions review format of Chan et al., J. Semicond. 2022.
 
 *References (selected)*
-[1] P. Davami and T. Jang, "Phase-Locked Loops (PLL) Performance Survey,"
-ETH-EECIS, 2025.
-[2] D. D. Wentzloff et al., Michigan WICS Ultra-Low-Power Radio Survey.
+[1] P. Davami and T. Jang, "Phase-Locked Loops (PLL) Performance
+Survey," ETH-EECIS, 2025. github.com/ETH-EECIS/PLL-Survey
+[2] D. D. Wentzloff, "Ultra-Low Power Radio Survey," Univ. of Michigan
+WICS, online. eecs.umich.edu/wics/low_power_radio_survey.html
 [3] C.-H. Chan et al., "Trending IC design directions in 2022,"
-J. Semicond. 43, 071401 (2022).
+J. Semicond. 43, 071401 (2022). doi:10.1088/1674-4926/43/7/071401
 [4] F. M. Gardner, "Charge-pump phase-lock loops," IEEE Trans. Commun.
-28(11), 1980.
-[5] D. B. Leeson, "A simple model of feedback oscillator noise spectrum,"
-Proc. IEEE 54(2), 1966.
+28(11), 1849–1858 (1980). doi:10.1109/TCOM.1980.1094619
+[5] D. B. Leeson, "A simple model of feedback oscillator noise
+spectrum," Proc. IEEE 54(2), 329–330 (1966). doi:10.1109/PROC.1966.4682
 [6] A. Hajimiri and T. H. Lee, "A general theory of phase noise in
-electrical oscillators," IEEE JSSC 33(2), 1998.
-[7] R. B. Staszewski et al., "All-digital PLL and transmitter for mobile
-phones," IEEE JSSC 40(12), 2005.
+electrical oscillators," IEEE J. Solid-State Circuits 33(2), 179–194
+(1998). doi:10.1109/4.658619
+[7] R. B. Staszewski et al., "All-digital PLL and transmitter for
+mobile phones," IEEE J. Solid-State Circuits 40(12), 2469–2482 (2005).
+doi:10.1109/JSSC.2005.857417
 [8] X. Gao, E. A. M. Klumperink, P. F. J. Geraedts, and B. Nauta,
 "Jitter analysis and a benchmarking figure-of-merit for phase-locked
-loops," IEEE TCAS-II 56(2), 2009.
-[9] X. Gao et al., sub-sampling PLL literature, IEEE JSSC/ISSCC 2009–2025.
-[10] M. H. Perrott, "Fractional-N frequency synthesizers," and DTC
-cancellation literature, IEEE JSSC/ISSCC 1997–2025.
-[11] S. Levantino, C. Samori, and A. L. Lacaita, phase-noise and
-bang-bang PLL literature, IEEE JSSC/TCAS 2002–2020.
-[12] Full per-design provenance, source URLs, and the complete reference
-list are in the public dataset (github.com/ai4icer/phase-locked-loop-survey).
+loops," IEEE Trans. Circuits Syst. II 56(2), 117–121 (2009).
+doi:10.1109/TCSII.2008.2010189
+[9] X. Gao, E. A. M. Klumperink, M. Bohsali, and B. Nauta, "A low
+noise sub-sampling PLL in which divider noise is eliminated and PD/CP
+noise is not multiplied by N²," IEEE J. Solid-State Circuits 44(12),
+3253–3263 (2009). doi:10.1109/JSSC.2009.2032723
+[10] M. H. Perrott, T. L. Tewksbury, and C. G. Sodini, "A 27-mW CMOS
+fractional-N synthesizer using digital compensation for 2.5-Mb/s GFSK
+modulation," IEEE J. Solid-State Circuits 32(12), 2048–2060 (1997).
+doi:10.1109/4.643663
+[11] M. H. Perrott, M. D. Trott, and C. G. Sodini, "A modeling
+approach for Σ-Δ fractional-N frequency synthesizers allowing
+straightforward noise analysis," IEEE J. Solid-State Circuits 37(8),
+1028–1038 (2002). doi:10.1109/JSSC.2002.800925
+[12] D. Tasca et al., "A 2.9–4.0-GHz fractional-N digital PLL with
+bang-bang phase detector and 560 fs rms jitter at 4.5 mW power,"
+IEEE J. Solid-State Circuits 46(12), 2745–2758 (2011).
+doi:10.1109/JSSC.2011.2162917
+[13] Full per-design provenance, source URLs, and the complete
+reference list are in the public dataset
+(github.com/ai4icer/phase-locked-loop-survey).
 
 = Appendix A. Dataset Schema
 Each design is one row with the following fields: title, authors,
@@ -469,13 +485,13 @@ the same patience.
   [*Family*], [*n*], [*Median FoM*], [*Best FoM*], [*Direction*],
   [Sub-sampling], [137], [−248.1], [−263.3], [Frontier; robustness next],
   [Fractional-$N$], [59], [−245.6], [−261.0], [DTC linearity-bound],
-  [Injection-locked], [76], [−244.0], [−262.7], [Spur nearly solved],
-  [Cascaded], [41], [−243.1], [−261.9], [Fastest riser],
+  [Injection-locked], [76], [−243.6], [−262.7], [Spur nearly solved],
+  [Cascaded], [41], [−243.2], [−261.9], [Fastest riser],
   [MDLL], [20], [−241.8], [−254.2], [Ingredient, not rival],
-  [Other/int-$N$], [189], [−240.5], [−262.8], [Mixed bag],
-  [Bang-bang], [65], [−240.1], [−261.7], [Efficiency winner],
+  [Other/int-$N$], [188], [−239.6], [−262.8], [Mixed bag],
+  [Bang-bang], [65], [−240.7], [−261.7], [Efficiency winner],
   [ADPLL/DPLL], [352], [−237.2], [−258.5], [Volume winner],
-  [CPPLL/analog], [258], [−229.8], [−261.9], [Robustness winner],
+  [CPPLL/analog], [258], [−229.7], [−261.9], [Robustness winner],
 )
 #align(center)[#text(size: 8.5pt)[Table 1. Family summary. FoM in dB, recomputed uniformly; median over designs reporting power and jitter.]]
 
@@ -576,7 +592,7 @@ Digital PLL is getting more popular due to its scalability in advanced CMOS
 and design portability between technologies. The ADPLL replaces PFD, CP, and
 RC filter with a time-to-digital converter (TDC), digital loop filter, and
 digitally controlled oscillator (DCO). It is the largest family in the corpus
-(352 designs) and the fastest growing. Its median FoM, −237.2 dB (n=169),
+(352 designs) and the fastest growing. Its median FoM, −237.2 dB (n=173),
 sits mid-pack; its best, −258.5 dB, trails the frontier by about 5 dB. That
 gap has a clear cause: for low-jitter design a high TDC resolution is
 required for high PD gain, and a high-resolution TDC with low thermal and
@@ -669,7 +685,7 @@ oscillator phase before noise accumulates, which is equivalent to a very
 wide effective bandwidth obtained without a wide loop. Adler's equation sets
 the locking range proportional to injection strength; stronger injection
 widens range and suppression but worsens reference spur and pulling. In the
-corpus, injection-locked designs (76) reach median FoM −244.0 dB (n=48) and
+corpus, injection-locked designs (76) reach median FoM −243.6 dB (n=49) and
 best −262.7 dB — a 0.2-mW, 70-fs design whose authors claim −270 dB under a
 normalized FoM definition, a reminder to check definitions (Sec. 15).
 State-of-the-art ILPLLs achieve sub-70-fs jitter and below −250 dB FoM above
@@ -752,7 +768,7 @@ stochastic methods rather than Gardner's model. The payoff is a detector of
 near-zero power and area that works at the highest frequencies and lowest
 voltages, which is why BBPLLs appear in SerDes CDRs, digital sub-sampling
 loops, and ultra-low-voltage designs. In the corpus the family (65 designs)
-reaches median FoM −240.1 dB (n=38) and best −261.7 dB, respectable numbers
+reaches median FoM −240.7 dB (n=40) and best −261.7 dB, respectable numbers
 for a one-bit detector. Its costs are limit-cycle jitter set by the DCO step
 and loop delay, and gain variation with jitter that complicates spur and
 stability guarantees. Dithering, multi-level (flash) extensions, and
@@ -814,7 +830,7 @@ designs that cannot state it will be assumed not to have measured it.
 
 = 13. Critical Building Blocks
 *Oscillators.* Fig. 10 compares LC and ring designs in the corpus: median
-FoM −247.5 dB (n=182) vs. −235.8 dB (n=147). The 12 dB gap is smaller than
+FoM −247.5 dB (n=178) vs. −240.4 dB (n=127). The 7 dB gap is smaller than
 the raw oscillator FoM gap of Sec. 2 because ring loops compensate with
 bandwidth and injection — and ring share keeps rising because area, tuning
 range, multi-phase outputs, and magnetic immunity matter. LC design has
@@ -848,7 +864,7 @@ includes it.
 
 #figure(image("fig11_oscillator.png", width: 100%),
   caption: [Fig. 10. LC vs. ring oscillator designs: median FoM −247.5 vs.
-  −235.8 dB. Ring share rises despite the gap.])
+  −240.4 dB. Ring share rises despite the gap.])
 #figure(image("fig14_tuning_jitter.png", width: 100%),
   caption: [Fig. 11. Tuning range vs. jitter. Wide range and low jitter
   remain antagonistic.])
@@ -860,7 +876,7 @@ includes it.
   by year. Frequency rises, node shrinks, area does not.])
 #figure(image("fig9_jitter_year.png", width: 100%),
   caption: [Fig. 14. Best and median jitter by year: 174 fs (2015) to
-  15.8 fs (2025) at the frontier; 665 fs to 76 fs at the median.])
+  15.8 fs (2025) at the frontier; 1,275 fs (2010) to 76 fs (2025) at the median.])
 
 = 14. Application Pull
 Table 2 gathers typical requirements. Wireless LO synthesis (sub-6 GHz and
