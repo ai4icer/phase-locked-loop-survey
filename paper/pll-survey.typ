@@ -10,7 +10,7 @@
   #v(0.5em)
   #text(size: 11.5pt)[ai4icer]
   #v(0.3em)
-  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,197 silicon PLL designs.
+  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,196 silicon PLL designs.
   Code MIT; data CC-BY 4.0 (ETH-EECIS subset MIT, see Acknowledgments).]
 ]
 #v(0.8em)
@@ -24,7 +24,7 @@ synthesizer of the 1990s. In this long review we summarize how silicon PLL
 design moved from the charge-pump era to femtosecond synthesis, and we try
 to give the reader a big picture of each architecture family together with
 the numbers behind it. The discussion is anchored to a unified dataset of
-1,197 published designs from 13 venues (2003–2026), built from an
+1,196 published designs from 13 venues (2003–2026), built from an
 author-curated collection, recent web-supplemented papers, and the ETH-EECIS
 PLL Survey, with every figure of merit recomputed under one definition. Nine
 families are reviewed in turn: charge-pump, fractional-$N$, all-digital,
@@ -63,7 +63,7 @@ specifications at the same time, and it seems the research community has
 answered with a new loop topology roughly every five years.
 
 Fig. 1 summarizes representative published PLLs in the jitter–power plane,
-drawn from our dataset of 1,197 silicon designs (Sec. 3). Based on the works
+drawn from our dataset of 1,196 silicon designs (Sec. 3). Based on the works
 shown in Fig. 1, we give an overview of PLL development trends, including the
 trend of architectures, the performance gap between integer-$N$ and
 fractional-$N$ loops, and the gap between what is reported and what a system
@@ -155,7 +155,7 @@ logged and resolved toward the detailed schema, never silently averaged.
 source URL and an abstract-level flag. (iii) The ETH-EECIS PLL Survey of
 Davami and Jang (MIT-licensed, 2020–2026), whose 229 entries added 169
 designs and completed missing fields in 45 existing ones. The corpus holds
-1,197 PLL designs: JSSC 209, ISSCC 203, TCAS-I 105, A-SSCC 100, CICC 98,
+1,196 PLL designs: JSSC 209, ISSCC 202, TCAS-I 105, A-SSCC 100, CICC 98,
 VLSI 93, RFIC 91, ESSCIRC 87, ISCAS 81, TCAS-II 55, TMTT 38, TVLSI 34, DAC 3
 (Fig. 4). Conference-to-journal extensions keep all venues in a `venues_all`
 field (162 designs); statistics count the primary venue once. Simulated-only
@@ -173,7 +173,7 @@ partitions. Fig. 5 shows how family share moves across eras; Fig. 6 compares
 family FoM distributions; Table 1 gathers the numbers.
 
 #figure(image("fig1_power_jitter.png", width: 100%),
-  caption: [Fig. 1. Power vs. rms jitter for 579 of 1,197 designs reporting
+  caption: [Fig. 1. Power vs. rms jitter for 579 of 1,196 designs reporting
   both. Diagonals are constant $"FoM"_"JP"$. Integration bands are mostly
   unstated (Sec. 15); read this as a trade-off surface, not a ranking.])
 #figure(image("fig3_fom_year.png", width: 100%),
@@ -917,7 +917,7 @@ included or explicitly excluded; FoM definition written out. None of this
 costs silicon. All of it costs the option to look better than the design is.
 
 #figure(image("fig4_reporting.png", width: 100%),
-  caption: [Fig. 15. Reporting rate per parameter (1,197 designs).
+  caption: [Fig. 15. Reporting rate per parameter (1,196 designs).
   Integration bandwidth: 5%. Fractional spur: 18%.])
 #figure(image("fig10_spur_year.png", width: 100%),
   caption: [Fig. 16. Best reported reference and fractional spurs by year.

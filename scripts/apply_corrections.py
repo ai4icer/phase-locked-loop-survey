@@ -45,6 +45,26 @@ for r in rows:
     if "135fsrms-jitter" in t and r["jitter_fs"] == "89.0":
         flag(r, "headline_point_differs")
 
+
+# Duplicate merge: ISSCC 2023 ULV-SS-PLL appears twice (ETH-EECIS row with
+# "O.4V" title typo at a different operating point, web-enriched headline
+# row). Keep the headline row, fold in process/area/sources, note the
+# alternate operating point, drop the duplicate.
+eth = [r for r in rows if "ulv-ss-pll" in r["title"].lower() and "o.4v" in r["title"].lower()]
+web = [r for r in rows if "ulv-ss-pll" in r["title"].lower() and "0.4v" in r["title"].lower()]
+if eth and web:
+    e, w = eth[0], web[0]
+    for k in ("process_nm", "area_mm2"):
+        if not w[k] and e[k]: w[k] = e[k]
+    if e["sources"] not in w["sources"]:
+        w["sources"] = w["sources"] + "; " + e["sources"]
+    note = "Alt operating point (ETH-EECIS): 156.7 fs at 1.03 mW; FOM_N=-272; N=40"
+    if note not in w["notes"]:
+        w["notes"] = (w["notes"] + "; " + note).strip("; ")
+    flag(w, "merged_duplicate")
+    rows.remove(e)
+    applied.append("merged duplicate ULV-SS-PLL")
+
 with open(CSV, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
 
