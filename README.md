@@ -9,7 +9,7 @@ new publications, and every entry carries provenance.
 
 Inspired by the Michigan WICS Ultra-Low-Power Radio Survey's database-first
 methodology and the ETH-EECIS PLL Survey's comparison-plot workflow.
-Accompanying 20-page review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
+Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://karing-node.duckdns.org:8443/ · Accompanying 20-page review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
 (preprint, not peer reviewed).
 
 **Headline findings**
