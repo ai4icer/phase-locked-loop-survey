@@ -1,4 +1,4 @@
-# PLL Survey — 1,197 Phase-Locked Loop Designs (2003–2026)
+# Phase-Locked Loop (PLL) Survey — 1,196 Silicon PLL Designs (2003–2026)
 
 A structured, living survey database of phase-locked loops across 13 venues
 (ISSCC, JSSC, TCAS-I/II, TMTT, ISCAS, CICC, VLSI, RFIC, ESSCIRC, A-SSCC,
@@ -16,7 +16,7 @@ database-first methodology.
 ![Reporting rates](figures/fig4_reporting.png)
 
 ## Data
-- `data/pll_vco_unified.csv` / `.sqlite` — 1,197 PLL + 90 VCO designs, per-entry
+- `data/pll_vco_unified.csv` / `.sqlite` — 1,196 PLL + 90 VCO designs, per-entry
   provenance in `sources`, missing = empty (NR), never imputed.
 - FoM_JP is recomputed uniformly: `10*log10[P(mW) * (jitter_rms/1s)^2]` dB.
   Normalized FoM_N values are kept separate in `notes`.
