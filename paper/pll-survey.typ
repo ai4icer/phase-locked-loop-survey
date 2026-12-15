@@ -464,6 +464,15 @@ and reports the delta. Numbers in this paper are a snapshot of the corpus
 at submission; the repository is the living version, and where the two
 disagree the repository is newer.
 
+*Band-labelled subset check.* Restricting to the 62 entries (10.4% of
+those reporting power and jitter) whose integration band is recorded
+leaves the picture unchanged: median FoM −240.6 dB vs. −240.5 dB for
+unlabelled entries, and a best FoM of −263.1 dB (10 kHz–100 MHz) vs.
+−263.3 dB overall. The frontier is therefore not an artefact of
+unlabelled integration bands, although the labelled subset is venue-
+and era-skewed (21/62 VLSI; 2/62 from 2023+) and cannot support trend
+claims of its own.
+
 = Appendix D. Historical Note: Before the Corpus
 The corpus starts in 2003, but the CPPLL era it inherits began earlier:
 Gardner's charge-pump analysis (1980), the dual-modulus prescaler and
