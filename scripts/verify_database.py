@@ -49,12 +49,17 @@ print(f"Stage 2: {len(todo)} titles to query, {len(cache)} cached", flush=True)
 from concurrent.futures import ThreadPoolExecutor
 def query(r):
     q = urllib.parse.quote(r["title"][:200])
-    url = f"https://api.crossref.org/works?rows=3&select=title,container-title,published,DOI&query.bibliographic={q}"
+    url = f"https://api.crossref.org/works?rows=1&select=title,container-title,published,DOI&query.title={q}"
     req = urllib.request.Request(url, headers={"User-Agent": "pll-survey-verify/1.0 (mailto:ai4icer@users.noreply.github.com)"})
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            items = json.load(resp)["message"]["items"]
-    except Exception:
+    items = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                items = json.load(resp)["message"]["items"]
+            break
+        except Exception:
+            time.sleep(3*(attempt+1))
+    if items is None:
         return norm(r["title"]), None
     for it in items:
         tt = (it.get("title") or [""])[0]
@@ -66,7 +71,7 @@ def query(r):
             return norm(r["title"]), {"found": True, "year": year,
                 "container": (it.get("container-title") or [""])[0], "doi": it.get("DOI")}
     return norm(r["title"]), {"found": False}
-with ThreadPoolExecutor(max_workers=10) as ex:
+with ThreadPoolExecutor(max_workers=6) as ex:
     for i, (k, v) in enumerate(ex.map(query, todo)):
         if v is not None: cache[k] = v
         if i % 100 == 99:
