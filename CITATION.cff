@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+title: "PLL Survey: 1,197 Phase-Locked Loop Designs (2003-2026)"
+authors:
+  - alias: ai4icer
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/ai4icer/pll-survey"
