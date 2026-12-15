@@ -1,23 +1,28 @@
-#set page(paper: "us-letter", margin: (x: 0.72in, y: 0.78in),
-  footer: align(center)[PREPRINT — not peer reviewed. Dataset: github.com/ai4icer/phase-locked-loop-survey])
-#set text(font: "Libertinus Serif", size: 11.5pt)
-#set par(justify: true, leading: 0.78em)
-#show heading: it => block(above: 1.1em, below: 0.6em)[#text(size: 11.5pt, weight: "bold")[#it.body]]
+#set page(paper: "us-letter", margin: (x: 0.75in, top: 0.7in, bottom: 0.75in),
+  footer: align(center)[#text(size: 8pt)[PREPRINT — not peer reviewed. Dataset: github.com/ai4icer/phase-locked-loop-survey]])
+#set text(font: "Liberation Serif", size: 10pt)
+#set par(justify: true, leading: 0.65em, first-line-indent: 1em, spacing: 0.65em)
+#show heading.where(level: 1): it => block(above: 1.2em, below: 0.7em, width: 100%)[#align(center)[#text(size: 10pt)[#smallcaps(it.body)]]]
+#show heading.where(level: 2): it => block(above: 0.9em, below: 0.4em)[#text(size: 10pt, style: "italic")[#it.body]]
+#set figure.caption(position: bottom)
+#show figure.caption: it => block(width: 100%)[#text(size: 8pt)[#it.body]]
+#show figure.where(kind: table): set figure.caption(position: top)
+#set table(stroke: (x, y) => if y == 0 { (top: 0.8pt, bottom: 0.4pt) } else if y == 1 { none })
 
 #align(center)[
-  #text(size: 16pt, weight: "bold")[From Charge-Pump Loops to Femtosecond Synthesis:\
+  #text(size: 22pt, hyphenate: false)[From Charge-Pump Loops to Femtosecond Synthesis:\
   Trending Silicon Phase-Locked Loop Design, 2003–2026]
-  #v(0.5em)
-  #text(size: 11.5pt)[ai4icer]
-  #v(0.3em)
+  #v(1.2em)
+  #text(size: 11pt)[ai4icer]
+  #v(0.4em)
   #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,196 silicon PLL designs.
   Code MIT; data CC-BY 4.0 (ETH-EECIS subset MIT, see Acknowledgments).]
 ]
-#v(0.8em)
+#v(1em)
 
 #columns(2, gutter: 0.25in)[
-#block(fill: luma(245), inset: 8pt)[
-*Abstract* — Phase-locked loops (PLLs) sit inside every 5G/6G transceiver,
+#block[
+#text(size: 9pt)[*Abstract*— Phase-locked loops (PLLs) sit inside every 5G/6G transceiver,
 over-100-Gb/s SerDes link, high-speed data converter, and SoC clock tree, yet
 the loop that does the work today barely resembles the charge-pump
 synthesizer of the 1990s. In this long review we summarize how silicon PLL
@@ -43,7 +48,7 @@ paper useful for your future research and work.
 
 *Index Terms* — phase-locked loop, charge-pump PLL, fractional-$N$, ADPLL,
 sub-sampling PLL, injection locking, bang-bang PLL, DTC, jitter, spur,
-figure of merit, survey.
+figure of merit, survey.]
 ]
 
 = 1. Background

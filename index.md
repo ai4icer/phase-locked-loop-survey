@@ -11,7 +11,7 @@ TVLSI, DAC), updated weekly. Charge-pump, fractional-N, all-digital
 architectures, with uniformly recomputed jitter–power FoM.
 
 - **Database & code**: [github.com/ai4icer/phase-locked-loop-survey](https://github.com/ai4icer/phase-locked-loop-survey)
-- **20-page review paper** (preprint): [paper/pll-survey.pdf](paper/pll-survey.pdf)
+- **14-page review paper** (preprint): [paper/pll-survey.pdf](paper/pll-survey.pdf)
 - **Spreadsheet**: [data/pll_survey_workbook.xlsx](data/pll_survey_workbook.xlsx)
 - **Blog**: [IC 与 AI 笔记](https://karing-node.duckdns.org:8443/)
 
