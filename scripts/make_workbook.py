@@ -35,10 +35,10 @@ wb = openpyxl.Workbook()
 ws = wb.active; ws.title = "Readme"
 readme = [
     "Silicon Phase-Locked Loop Survey",
-    "ai4icer — github.com/ai4icer/pll-survey",
+    "ai4icer — github.com/ai4icer/phase-locked-loop-survey",
     "",
     "This information may be reproduced in publications, however please use the following reference:",
-    'ai4icer, "Silicon Phase-Locked Loop Survey," [online]. github.com/ai4icer/pll-survey',
+    'ai4icer, "Silicon Phase-Locked Loop Survey," [online]. github.com/ai4icer/phase-locked-loop-survey',
     "",
     "To filter the data being plotted, select the PLL Publications tab, then Data > Filter views > Create new temporary filter view.",
     "FoM_JP is a live formula: 10*LOG10(Power[mW] * (Jitter[fs]*1e-15)^2). Jitter integration bands are stated for only ~5% of entries; treat FoM as a diffusion metric, not a strict ranking.",

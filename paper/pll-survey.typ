@@ -1,5 +1,5 @@
 #set page(paper: "us-letter", margin: (x: 0.72in, y: 0.78in),
-  footer: align(center)[PREPRINT — not peer reviewed. Dataset: github.com/ai4icer/pll-survey])
+  footer: align(center)[PREPRINT — not peer reviewed. Dataset: github.com/ai4icer/phase-locked-loop-survey])
 #set text(font: "Libertinus Serif", size: 11.5pt)
 #set par(justify: true, leading: 0.78em)
 #show heading: it => block(above: 1.1em, below: 0.6em)[#text(size: 11.5pt, weight: "bold")[#it.body]]
@@ -402,7 +402,7 @@ cancellation literature, IEEE JSSC/ISSCC 1997–2025.
 [11] S. Levantino, C. Samori, and A. L. Lacaita, phase-noise and
 bang-bang PLL literature, IEEE JSSC/TCAS 2002–2020.
 [12] Full per-design provenance, source URLs, and the complete reference
-list are in the public dataset (github.com/ai4icer/pll-survey).
+list are in the public dataset (github.com/ai4icer/phase-locked-loop-survey).
 
 = Appendix A. Dataset Schema
 Each design is one row with the following fields: title, authors,
