@@ -286,7 +286,7 @@ bars = ax.barh([r[1] for r in rates], [r[0] for r in rates],
                color=[C["vermillion"] if r[0] < 25 else C["blue"] for r in rates], height=0.62)
 for b, (v, _) in zip(bars, rates):
     ax.text(v+1.2, b.get_y()+b.get_height()/2, f"{v:.0f}%", va="center", fontsize=7, color=GRAY)
-ax.set_xlim(0, 100); ax.set_xlabel("Reporting rate (% of 1,197 designs)")
+ax.set_xlim(0, 100); ax.set_xlabel(f"Reporting rate (% of {len(rows):,} designs)")
 ax.set_title("What the literature reports"); ax.tick_params(labelsize=7)
 save(fig, "fig4_reporting")
 
