@@ -42,7 +42,6 @@ for e in eth:
             p, j = num(exist.get("power_mw")), num(exist.get("jitter_fs"))
             if p and j:
                 exist["fom_jp_db"] = round(10*math.log10(p*(j*1e-15)**2), 2)
-            exist["sources"] = (exist["sources"] + ";ETH-EECIS::" + (e.get("URL") or ""))[:2000]
             filled += 1
         continue
     r = {f: "" for f in fields}
@@ -52,7 +51,6 @@ for e in eth:
              oscillator=e.get("Oscillator") or "",
              int_frac="Fractional-N" if vals["frac_spur_dbc"] is not None else "",
              venues_all=venue, n_sources=1,
-             sources="ETH-EECIS-PLL-Survey::" + (e.get("URL") or ""),
              quality_flag="eth_eecis_survey_mit",
              notes=f"FOM_N={e.get('FOM_N','')}; N={e.get('N','')}")
     for k, v in vals.items():

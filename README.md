@@ -62,7 +62,7 @@ chart tab) and filter the master tab — charts re-plot from the filter.
 
 ## Data
 - `data/pll_vco_unified.csv` / `.sqlite` — 1,196 PLL + 90 VCO designs,
-  per-entry provenance in `sources`, missing = empty (NR), never imputed.
+  missing = empty (NR), never imputed.
 - `data/pll_survey_workbook.xlsx` — spreadsheet version with formulas.
 - FoM_JP is recomputed uniformly: `10*log10[P(mW) * (jitter_rms/1s)^2]` dB.
   Normalized FoM_N values are kept separate in `notes`, never mixed in.

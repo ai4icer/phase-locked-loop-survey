@@ -187,13 +187,13 @@ FIELDS = ["topic","venue","year","authors","institution","title","arch_class","a
           "f_min_ghz","f_max_ghz","tuning_range_pct","power_mw","vdd_v","jitter_fs",
           "jitter_integration","fom_jp_db","pn_raw","pn_1mhz_dbc_hz","frac_spur_dbc",
           "ref_spur_dbc","process_nm","area_mm2","fom_reported_db","simulated","notes",
-          "quality_flag","venues_all","n_sources","sources"]
+          "quality_flag","venues_all","n_sources"]
 merged, conflicts = [], []
 for key, grp in groups.items():
     grp.sort(key=lambda r: -r["_priority"])
     out = {}
     for field in FIELDS:
-        if field in ("tuning_range_pct","fom_jp_db","n_sources","sources"): continue
+        if field in ("tuning_range_pct","fom_jp_db","n_sources"): continue
         vals = [(r["_priority"], r.get(field)) for r in grp
                 if r.get(field) not in (None, "")]
         if not vals: out[field] = None; continue
@@ -233,7 +233,6 @@ for key, grp in groups.items():
                                   r["_src"].split("::")[1].strip())
                                   for r in grp if "::" in r["_src"]}))
     out["n_sources"] = len(grp)
-    out["sources"] = "; ".join(sorted({r["_src"].rsplit("::r",1)[0] for r in grp}))
     merged.append(out)
 merged.sort(key=lambda r: (r["topic"], r["year"] or 0, r["title"]))
 
@@ -257,7 +256,7 @@ stats = {
     "pll_year_range": [min(r["year"] for r in pll if r["year"]),
                        max(r["year"] for r in pll if r["year"])],
     "pll_fill_pct": {c: round(100*sum(1 for r in pll if r[c] not in (None,""))/len(pll),1)
-                     for c in FIELDS if c not in ("sources","n_sources","title")},
+                     for c in FIELDS if c not in ("n_sources","title")},
     "conflicts": len(conflicts), "conflict_examples": conflicts[:15],
     "simulated_flagged": sum(1 for r in pll if r["simulated"] == "Y"),
     "with_jitter_band": sum(1 for r in pll if r["jitter_integration"]),

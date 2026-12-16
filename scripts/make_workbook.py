@@ -55,7 +55,7 @@ for i, line in enumerate(readme, 1):
 ws["A1"].font = Font(bold=True, size=14)
 ws.column_dimensions["A"].width = 110
 
-HEADERS = ["ID", "YEAR", "VENUE", "TITLE", "AUTHORS", "INSTITUTION", "SOURCE",
+HEADERS = ["ID", "YEAR", "VENUE", "TITLE", "AUTHORS", "INSTITUTION",
            "FAMILY", "OSCILLATOR", "INT/FRAC", "F_OUT [GHz]", "F_REF [MHz]",
            "TUNING RANGE [%]", "POWER [mW]", "JITTER [fs]", "JITTER BAND",
            "REF SPUR [dBc]", "FRAC SPUR [dBc]", "PN@1MHz [dBc/Hz]",
@@ -75,7 +75,7 @@ def build_sheet(title, data):
         c.font = Font(bold=True, size=10)
     for i, r in enumerate(data, 2):
         vals = [i-1, int(r["year"]), r["venue"], r["title"], r["authors"],
-                r["institution"], r["sources"], classify(r), r["oscillator"],
+                r["institution"], classify(r), r["oscillator"],
                 r["int_frac"], num(r["f_center_ghz"]), num(r["f_ref_mhz"]),
                 num(r["tuning_range_pct"]), num(r["power_mw"]),
                 num(r["jitter_fs"]), r["jitter_integration"],
@@ -85,21 +85,21 @@ def build_sheet(title, data):
                 r["simulated"], r["quality_flag"], r["venues_all"]]
         for j, v in enumerate(vals, 1):
             if v not in (None, ""): ws.cell(row=i, column=j, value=v)
-        # FoM live formula (col W=23): power N=14, jitter O=15
-        ws.cell(row=i, column=23,
-                value=f'=IF(AND(ISNUMBER(N{i}),ISNUMBER(O{i})),10*LOG10(N{i}*(O{i}*1E-15)^2),"")')
+        # FoM live formula (col V=22): power M=13, jitter N=14
+        ws.cell(row=i, column=22,
+                value=f'=IF(AND(ISNUMBER(M{i}),ISNUMBER(N{i})),10*LOG10(M{i}*(N{i}*1E-15)^2),"")')
         # helper columns: jitter if family matches (for chart series)
         for k, fam in enumerate(FAMILIES):
             col = HELPER_START + k
             letter = openpyxl.utils.get_column_letter(col)
             ws.cell(row=i, column=col,
-                    value=f'=IF(AND($H{i}="{fam}",ISNUMBER($O{i})),$O{i},"")')
+                    value=f'=IF(AND($G{i}="{fam}",ISNUMBER($N{i})),$N{i},"")')
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:{openpyxl.utils.get_column_letter(len(headers))}{len(data)+1}"
-    widths = {"A": 6, "B": 7, "C": 10, "D": 80, "E": 24, "F": 20, "G": 30,
-              "H": 16, "I": 12, "J": 10, "K": 12, "L": 12, "M": 14, "N": 12,
-              "O": 12, "P": 16, "Q": 13, "R": 13, "S": 15, "T": 12, "U": 9,
-              "V": 11, "W": 12, "X": 11, "Y": 26, "Z": 20}
+    widths = {"A": 6, "B": 7, "C": 10, "D": 80, "E": 24, "F": 20, "G": 16,
+              "H": 12, "I": 10, "J": 12, "K": 12, "L": 14, "M": 12, "N": 12,
+              "O": 16, "P": 13, "Q": 13, "R": 15, "S": 12, "T": 9, "U": 11,
+              "V": 12, "W": 11, "X": 26, "Y": 20}
     for col, w in widths.items(): ws.column_dimensions[col].width = w
     return ws
 
@@ -114,7 +114,7 @@ chart.x_axis.title = "Power [mW]"; chart.y_axis.title = "RMS jitter [fs]"
 chart.x_axis.scaling.logBase = 10; chart.y_axis.scaling.logBase = 10
 chart.height, chart.width = 11, 19
 n = len(pll) + 1
-xvals = Reference(ws_pll, min_col=14, min_row=2, max_row=n)
+xvals = Reference(ws_pll, min_col=13, min_row=2, max_row=n)
 for k, fam in enumerate(FAMILIES):
     yvals = Reference(ws_pll, min_col=HELPER_START+k, min_row=1, max_row=n)
     s = Series(yvals, xvals, title=fam)

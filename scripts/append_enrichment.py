@@ -33,7 +33,6 @@ for e in csv.DictReader(open(ROOT/"data/enrichment_2023plus.csv", encoding="utf-
     if fcen is None and fmin and fmax: fcen = (fmin+fmax)/2; r["f_center_ghz"] = fcen
     r["tuning_range_pct"] = round(100*(fmax-fmin)/fcen, 2) if fmin and fmax and fcen else ""
     r["venues_all"] = e["venue"]; r["n_sources"] = 1
-    r["sources"] = "web-enrichment::" + e["source_url"]
     r["quality_flag"] = "web_enriched_abstract_level"
     rows.append(r); seen.add(norm(e["title"])); added += 1
 
