@@ -77,6 +77,14 @@ if db.exists():
                 sets = ", ".join(f"{c}=?" for c in cols if c in fields)
                 con.execute(f"UPDATE {tb} SET {sets} WHERE title=?",
                             [r[c] for c in cols if c in fields] + [r["title"]])
+            # Delete ghost rows removed from the CSV (e.g. merged
+            # duplicates); UPDATE alone never removes them.
+            titles = [r["title"] for r in rows]
+            marks = ",".join("?" * len(titles))
+            cur = con.execute(
+                f"DELETE FROM {tb} WHERE title NOT IN ({marks})", titles)
+            if cur.rowcount:
+                applied.append(f"deleted {cur.rowcount} ghost sqlite row(s)")
     con.commit(); con.close()
 print(f"applied {len(applied)} corrections")
 for a in applied: print(" ", a)
