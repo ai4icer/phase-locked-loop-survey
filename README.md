@@ -1,4 +1,4 @@
-# Phase-Locked Loop (PLL) Survey — 1,196 Silicon PLL Designs (2003–2026)
+# Phase-Locked Loop (PLL) Survey — 1,201 Silicon PLL Designs (2003–2026)
 
 A repository of published silicon phase-locked loops (PLLs) — charge-pump,
 fractional-N, all-digital (ADPLL), sub-sampling, injection-locked,
@@ -61,7 +61,7 @@ master table with live FoM formulas and per-family helper columns,
 chart tab) and filter the master tab — charts re-plot from the filter.
 
 ## Data
-- `data/pll_vco_unified.csv` / `.sqlite` — 1,196 PLL + 90 VCO designs,
+- `data/pll_vco_unified.csv` / `.sqlite` — 1,201 PLL + 90 VCO designs,
   missing = empty (NR), never imputed.
 - `data/pll_survey_workbook.xlsx` — spreadsheet version with formulas.
 - FoM_JP is recomputed uniformly: `10*log10[P(mW) * (jitter_rms/1s)^2]` dB.
@@ -84,11 +84,11 @@ Coverage by venue (collection scope, updated weekly):
 
 | Publication | Designs | Years |
 |-------------|---------|-------|
-| JSSC | 209 | 2009–2026 |
+| JSSC | 212 | 2009–2026 |
 | ISSCC | 202 | 2005–2026 |
 | TCAS-I | 105 | 2008–2022 |
 | A-SSCC | 100 | 2005–2025 |
-| CICC | 98 | 2007–2025 |
+| CICC | 100 | 2007–2026 |
 | VLSI | 93 | 2003–2025 |
 | RFIC | 91 | 2003–2025 |
 | ESSCIRC | 87 | 2005–2025 |
@@ -114,7 +114,7 @@ your work to encourage further contributions.
 ```bibtex
 @misc{pllsurvey2026,
   author = {ai4icer},
-  title = {{Phase}-{Locked} {Loop} {(PLL)} {Survey}: 1,196 Silicon PLL Designs (2003--2026)},
+  title = {{Phase}-{Locked} {Loop} {(PLL)} {Survey}: 1,201 Silicon PLL Designs (2003--2026)},
   howpublished = {\url{https://github.com/ai4icer/phase-locked-loop-survey}},
   year = {2026},
 }
