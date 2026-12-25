@@ -7,7 +7,7 @@ import csv, math, sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSV = ROOT/"data/processed/pll_vco_unified.csv"
+CSV = ROOT/"data/pll_vco_unified.csv"
 rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
 fields = list(rows[0].keys())
 
@@ -63,10 +63,86 @@ if eth and web:
     rows.remove(e)
     applied.append("merged duplicate ULV-SS-PLL")
 
+# Deduplicate exact normalized title duplicates (same venue & year)
+import re
+from collections import defaultdict
+
+def _norm_t(t):
+    t = re.sub(r"^\s*\d+\.\d+\s+", "", str(t))
+    t = t.replace("μ", "u").replace("µ", "u").replace("−", "-")
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+def _score(r):
+    # Prefer populated core metrics and ETH/source-rich rows
+    core = ["power_mw", "jitter_fs", "area_mm2", "oscillator", "int_frac", "f_center_ghz", "f_ref_mhz", "frac_spur_dbc", "ref_spur_dbc", "process_nm", "pn_raw"]
+    s = sum(1 for k in core if (r.get(k) or "").strip())
+    if "[ETH-type:" in (r.get("notes") or ""):
+        s += 3
+    return (s, len(r.get("notes") or ""))
+
+groups = defaultdict(list)
+for r in rows:
+    if r["topic"] == "PLL":
+        groups[(_norm_t(r["title"]), r["venue"], str(r["year"]))].append(r)
+
+to_remove = set()
+for key, grp in groups.items():
+    if len(grp) <= 1:
+        continue
+    grp_sorted = sorted(grp, key=_score, reverse=True)
+    keep = grp_sorted[0]
+    for dup in grp_sorted[1:]:
+        for k in fields:
+            if k in ("title", "topic", "venue", "year", "quality_flag", "venues_all", "notes", "n_sources"):
+                continue
+            if not (keep.get(k) or "").strip() and (dup.get(k) or "").strip():
+                keep[k] = dup[k]
+        # Merge notes
+        for part in (dup.get("notes") or "").split(";"):
+            p = part.strip()
+            if p and p not in (keep.get("notes") or ""):
+                keep["notes"] = ((keep.get("notes") or "") + "; " + p).strip("; ")
+        # Merge venues_all
+        vs = [x.strip() for x in (keep.get("venues_all") or "").split(";") if x.strip()]
+        for v in (dup.get("venues_all") or "").split(";"):
+            v = v.strip()
+            if v and v not in vs:
+                vs.append(v)
+        keep["venues_all"] = ";".join(vs)
+        flag(keep, "merged_duplicate")
+        to_remove.add(id(dup))
+        applied.append(f"dedup {keep['venue']} {keep['year']}: {keep['title'][:45]}")
+if to_remove:
+    rows = [r for r in rows if id(r) not in to_remove]
+
+# Apply web-verified 2020-2026 backfill CSV (idempotent, never overwrites populated values)
+bf_path = ROOT / "data/verified_backfill_2020_2026.csv"
+if bf_path.exists():
+    for b in csv.DictReader(open(bf_path, encoding="utf-8")):
+        sub = b["title_substr"].lower()
+        fld = b["field"].strip()
+        val = b["value"].strip()
+        if not fld or not val or fld not in fields:
+            continue
+        for r in rows:
+            if (r["venue"] == b["venue"].strip()
+                    and str(r["year"]) == b["year"].strip()
+                    and sub in r["title"].lower()):
+                if not (r.get(fld) or "").strip():
+                    r[fld] = val
+                    note_txt = (b.get("note") or "").strip()
+                    if note_txt and note_txt not in (r.get("notes") or ""):
+                        r["notes"] = ((r.get("notes") or "") + "; " + note_txt).strip("; ")
+                    flag(r, "web_verified")
+                    if fld in ("power_mw", "jitter_fs"):
+                        refom(r)
+                    applied.append(f"backfill {r['venue']} {r['year']} {fld}={val}")
+                break
+
 with open(CSV, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
 
-db = ROOT/"data/processed/pll_survey_unified.sqlite"
+db = ROOT/"data/pll_survey_unified.sqlite"
 if db.exists():
     con = sqlite3.connect(db)
     tables = [x[0] for x in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]

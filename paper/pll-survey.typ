@@ -18,7 +18,7 @@
   #v(1.2em)
   #text(size: 11pt)[ai4icer]
   #v(0.4em)
-  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,196 silicon PLL designs.
+  #text(size: 9pt, style: "italic")[Preprint, December 2026. A structured survey of 1,195 silicon PLL designs.
   Code MIT; data CC-BY 4.0 (ETH-EECIS subset MIT, see Acknowledgments).]
 ]]
 #v(0.5em)
@@ -31,7 +31,7 @@ synthesizer of the 1990s. In this long review we summarize how silicon PLL
 design moved from the charge-pump era to femtosecond synthesis, and we try
 to give the reader a big picture of each architecture family together with
 the numbers behind it. The discussion is anchored to a unified dataset of
-1,196 published designs from 13 venues (2003–2026), built from an
+1,195 published designs from 13 venues (2003–2026), built from an
 author-curated collection, recent web-supplemented papers, and the ETH-EECIS
 PLL Survey, with every figure of merit recomputed under one definition. Nine
 families are reviewed in turn: charge-pump, fractional-$N$, all-digital,
@@ -39,8 +39,8 @@ sub-sampling, injection-locked, multiplying-DLL, bang-bang, cascaded, and
 reference-oversampling loops. The median jitter–power FoM improved 23 dB
 between 2010 (−227 dB) and 2025–2026 (−250 dB) while the frontier saturated
 near −263 dB; sub-sampling loops hold the best median FoM (−248 dB), digital
-loops dominate volume (352 designs), and ring oscillators keep gaining share
-despite a 7 dB median FoM deficit to LC tanks. A reporting audit finds the
+loops dominate volume (350 designs), and ring oscillators keep gaining share
+despite a 9 dB median FoM deficit to LC tanks. A reporting audit finds the
 jitter integration bandwidth stated for only 5% of designs and fractional
 spurs for 18%. New structures — cascaded quantization-noise cancellation,
 PLL–crystal co-design, series-resonance VCOs, supply-insensitive DTCs, and
@@ -70,7 +70,7 @@ specifications at the same time, and it seems the research community has
 answered with a new loop topology roughly every five years.
 
 Fig. 1 summarizes representative published PLLs in the jitter–power plane,
-drawn from our dataset of 1,196 silicon designs (Sec. 3). Based on the works
+drawn from our dataset of 1,195 silicon designs (Sec. 3). Based on the works
 shown in Fig. 1, we give an overview of PLL development trends, including the
 trend of architectures, the performance gap between integer-$N$ and
 fractional-$N$ loops, and the gap between what is reported and what a system
@@ -162,8 +162,8 @@ logged and resolved toward the detailed schema, never silently averaged.
 source URL and an abstract-level flag. (iii) The ETH-EECIS PLL Survey of
 Davami and Jang [1] (MIT-licensed, 2020–2026), whose 229 entries added 169
 designs and completed missing fields in 45 existing ones. The corpus holds
-1,196 PLL designs: JSSC 209, ISSCC 202, TCAS-I 105, A-SSCC 100, CICC 98,
-VLSI 93, RFIC 91, ESSCIRC 87, ISCAS 81, TCAS-II 55, TMTT 38, TVLSI 34, DAC 3
+1,195 PLL designs: JSSC 211, ISSCC 202, TCAS-I 101, A-SSCC 100, CICC 100,
+VLSI 92, RFIC 91, ESSCIRC 87, ISCAS 81, TCAS-II 55, TMTT 38, TVLSI 34, DAC 3
 (Fig. 3). Conference-to-journal extensions keep all venues in a `venues_all`
 field (162 designs); statistics count the primary venue once. Simulated-only
 results (29) and pure DLLs (9) are flagged and excluded from performance
@@ -172,15 +172,15 @@ provenance, and the corpus is updated weekly [52].
 
 Families are assigned by keyword classification over title and technique
 fields, most specific label first; the classifier is released with the data.
-Counts: ADPLL/DPLL 352, CPPLL/analog 258, other/integer-$N$ 188, sub-sampling
-137, injection-locked 76, bang-bang 65, fractional-$N$ (other) 59, cascaded
-41, MDLL 20. Overlap is real — a bang-bang fractional-$N$ DPLL is three
+Counts: ADPLL/DPLL 350, CPPLL/analog 258, other/integer-$N$ 187, sub-sampling
+138, injection-locked 76, bang-bang 65, fractional-$N$ (other) 59, cascaded
+42, MDLL 20. Overlap is real — a bang-bang fractional-$N$ DPLL is three
 families at once — so family statistics are centers of gravity, not
 partitions. Fig. 4 shows how family share moves across eras; Fig. 5 compares
 family FoM distributions; Table 1 gathers the numbers.
 
 #figure(placement: top, image("fig1_power_jitter.png", width: 100%),
-  caption: [Fig. 1. Power vs. rms jitter for 594 of 1,196 designs (clean subset) reporting
+  caption: [Fig. 1. Power vs. rms jitter for 596 of 1,195 designs (clean subset) reporting
   both. Diagonals are constant $"FoM"_"JP"$. Integration bands are mostly
   unstated (Sec. 15); read this as a trade-off surface, not a ranking.])
 #figure(placement: top, image("fig3_fom_year.png", width: 100%),
@@ -200,15 +200,15 @@ family FoM distributions; Table 1 gathers the numbers.
 #block(breakable: false)[#text(size: 8.5pt)[
 #table(columns: 5, inset: 4pt,
   [*Family*], [*n*], [*Median FoM*], [*Best FoM*], [*Direction*],
-  [Sub-sampling], [137], [−248.1], [−263.3], [Frontier; robustness next],
+  [Sub-sampling], [138], [−248.1], [−263.3], [Frontier; robustness next],
   [Fractional-$N$], [59], [−245.6], [−261.0], [DTC linearity-bound],
   [Injection-locked], [76], [−243.6], [−262.7], [Spur nearly solved],
-  [Cascaded], [41], [−243.2], [−261.9], [Fastest riser],
+  [Cascaded], [42], [−243.5], [−261.9], [Fastest riser],
   [MDLL], [20], [−241.8], [−254.2], [Ingredient, not rival],
-  [Other/int-$N$], [188], [−239.6], [−262.8], [Mixed bag],
-  [Bang-bang], [65], [−240.7], [−261.7], [Efficiency winner],
-  [ADPLL/DPLL], [352], [−237.2], [−258.5], [Volume winner],
-  [CPPLL/analog], [258], [−229.7], [−261.9], [Robustness winner],
+  [Other/int-$N$], [187], [−240.2], [−262.8], [Mixed bag],
+  [Bang-bang], [65], [−240.5], [−261.7], [Efficiency winner],
+  [ADPLL/DPLL], [350], [−237.2], [−258.5], [Volume winner],
+  [CPPLL/analog], [258], [−229.8], [−261.9], [Robustness winner],
 )
 #align(center)[#text(size: 8.5pt)[Table 1. Family summary. FoM in dB, recomputed uniformly; n is the family total, median/best over the clean subset reporting power and jitter.]]
 ]]
@@ -239,7 +239,7 @@ makes the in-band phase noise (mainly contributed by the charge pump)
 difficult to suppress: a low-noise CP with large current is required, which
 costs power and area, and the loop-filter capacitor — often the largest
 passive on chip — scales poorly. In our corpus the CPPLL is the second
-largest family (258 designs) but its median FoM, −229.7 dB (n=93), trails
+largest family (258 designs) but its median FoM, −229.8 dB (n=94), trails
 every other family by 7–18 dB, and its share falls steadily across eras
 (Fig. 4). Its best point, −261.9 dB, shows the topology is not incapable of
 femtosecond jitter; it is simply expensive to get there.
@@ -508,7 +508,7 @@ stochastic methods rather than Gardner's model. The payoff is a detector of
 near-zero power and area that works at the highest frequencies and lowest
 voltages, which is why BBPLLs appear in SerDes CDRs, digital sub-sampling
 loops, and ultra-low-voltage designs. In the corpus the family (65 designs)
-reaches median FoM −240.7 dB (n=40) and best −261.7 dB, respectable numbers
+reaches median FoM −240.5 dB (n=41) and best −261.7 dB, respectable numbers
 for a one-bit detector. Its costs are limit-cycle jitter set by the DCO step
 and loop delay, and gain variation with jitter that complicates spur and
 stability guarantees. Dithering, multi-level (flash) extensions, and
@@ -536,7 +536,7 @@ quantization-noise cancellation), and a second, wider-bandwidth loop cleans
 up or multiplies further. Each stage strikes its own noise balance, the
 second stage's reference is already low-noise, and quantization error from
 the first can be cancelled in the second. The family is small (41 designs)
-but strong: median FoM −243.2 dB (n=29), best −261.9 dB, and
+but strong: median FoM −243.5 dB (n=30), best −261.9 dB, and
 over-represented among 2023–2026 entries, including a 2026 cascaded
 sub-sampling design at 157 fs with −73 dBc spur. Cascading also matches how
 systems are actually built — a crystal-referenced synthesizer feeding
@@ -574,7 +574,7 @@ by era, and each family's median power–jitter operating point.
 = 13. Critical Building Blocks
 Oscillator noise foundations are Leeson [5], Hajimiri and Lee [6], and Razavi [47]; resonator-referenced examples include Yang et al. [29] and Bahr et al. [48].
 *Oscillators.* Fig. 9 compares LC and ring designs in the corpus: median
-FoM −247.5 dB (n=178) vs. −240.4 dB (n=127). The 7 dB gap is smaller than
+FoM −247.9 dB (n=222) vs. −239.1 dB (n=136). The 9 dB gap is smaller than
 the raw oscillator FoM gap of Sec. 2 because ring loops compensate with
 bandwidth and injection — and ring share keeps rising because area, tuning
 range, multi-phase outputs, and magnetic immunity matter. LC design has
@@ -610,8 +610,8 @@ a FoM that excludes the reference it requires is not comparable to one that
 includes it.
 
 #figure(placement: bottom, image("fig11_oscillator.png", width: 100%),
-  caption: [Fig. 9. LC vs. ring oscillator designs: median FoM −247.5 vs.
-  −240.4 dB. Ring share rises despite the gap.])
+  caption: [Fig. 9. LC vs. ring oscillator designs: median FoM −247.9 vs.
+  −239.1 dB. Ring share rises despite the gap.])
 #figure(placement: top, image("fig14_tuning_jitter.png", width: 100%),
   caption: [Fig. 10. Tuning range vs. jitter. Wide range and low jitter
   remain antagonistic.])
@@ -656,7 +656,7 @@ field keeps all nine.
 = 15. Reporting Audit: What the Literature Does Not Say
 The FoM definition audited here follows Gao et al. [8]; survey methodology follows Wentzloff [2] and Chan et al. [3].
 Fig. 14 shows reporting rates across the corpus: process 85%, power 80%,
-output frequency 69%, area 59%, jitter 53%, reference spur 24%, fractional
+output frequency 79%, area 60%, jitter 53%, reference spur 26%, fractional
 spur 18%, jitter integration bandwidth 5%. A jitter number without its
 integration band is not a specification; it is an advertisement. Bands in
 the subset that states them range from 1 kHz–100 MHz to 10 kHz–30 MHz, a
@@ -683,7 +683,7 @@ costs silicon. All of it costs the option to look better than the design is. Fig
 show the spur frontier by year and the corpus composition by venue.
 
 #figure(placement: top, image("fig4_reporting.png", width: 100%),
-  caption: [Fig. 14. Reporting rate per parameter (1,196 designs).
+  caption: [Fig. 14. Reporting rate per parameter (1,195 designs).
   Integration bandwidth: 5%. Fractional spur: 18%.])
 #figure(placement: bottom, image("fig10_spur_year.png", width: 100%),
   caption: [Fig. 15. Best reported reference and fractional spurs by year.
@@ -714,7 +714,7 @@ how the coefficients were found.
 Table 4 splits the corpus into four eras. Three trends deserve emphasis.
 First, median jitter collapsed by an order of magnitude (1,350 fs in
 2003–2009 to 130 fs in 2020–2026) while median power barely moved
-(17.5 mW to 12.3 mW, with a dip to 7.7 mW in 2015–2019): the field spent
+(17.5 mW to 12.6 mW, with a dip to 7.8 mW in 2015–2019): the field spent
 its efficiency gains on jitter, not on power. Second, the best FoM of each
 era is nearly constant after 2010 (−263.3, −262.7, −263.1 dB), confirming
 frontier saturation; the 2003 DAC self-biased multiplier at −261.9 dB is a
@@ -727,10 +727,10 @@ conclude it is transformed. Both are true, about different things.
 
 #table(columns: 6, inset: 4pt,
   [*Era*], [*n*], [*Median FoM*], [*Best FoM*], [*Median jitter*], [*Median power*],
-  [2003–2009], [178], [−225.7], [−261.9], [1,350 fs], [17.5 mW],
-  [2010–2014], [321], [−229.4], [−263.3], [1,390 fs], [13.0 mW],
-  [2015–2019], [333], [−237.2], [−262.7], [490 fs], [7.7 mW],
-  [2020–2026], [326], [−247.1], [−263.1], [130 fs], [12.3 mW],
+  [2003–2009], [177], [−225.7], [−261.9], [1,350 fs], [17.5 mW],
+  [2010–2014], [319], [−229.4], [−263.3], [1,390 fs], [13.0 mW],
+  [2015–2019], [330], [−237.1], [−262.7], [495 fs], [7.8 mW],
+  [2020–2026], [325], [−247.2], [−263.1], [130 fs], [12.6 mW],
 )
 #align(center)[#text(size: 8.5pt)[Table 4. Era statistics (clean subset). FoM in dB.]]
 
@@ -970,7 +970,7 @@ trending-directions review format of Chan et al., J. Semicond. 2022.
 [49] J. Gong, E. Charbon, F. Sebastiano, and M. Babaie, "A 2.7mW 45fsrms-Jitter Cryogenic Dynamic-Amplifier-Based PLL for Quantum Computing Applications," IEEE CICC, 2021. (corpus entry)
 [50] C. Livanelioglu et al., "A 4.6-GHz 54.5-fsrms PLL-XO Co-Design Featuring a Pulse-Injection XO Driver," IEEE J. Solid-State Circuits, 2025. (corpus entry)
 [51] S. Kumar et al., "A Ping-Pong Charge-Sharing Locking PLL With Implicit Reference Doubling and Simultaneous Frequency/Duty-Cycle Calibrations," IEEE J. Solid-State Circuits, 2025. (corpus entry)
-[52] ai4icer, "Phase-Locked Loop Survey dataset (1,196 PLL designs, 2003–2026)," 2026. github.com/ai4icer/phase-locked-loop-survey — full per-design provenance, source URLs, and the complete 1,196-entry reference list; every design plotted or tabulated in this paper is a row of this dataset.
+[52] ai4icer, "Phase-Locked Loop Survey dataset (1,195 PLL designs, 2003–2026)," 2026. github.com/ai4icer/phase-locked-loop-survey — full per-design provenance, source URLs, and the complete 1,195-entry reference list; every design plotted or tabulated in this paper is a row of this dataset.
 
 = Appendix A. Dataset Schema
 Each design is one row with the following fields: title, authors,

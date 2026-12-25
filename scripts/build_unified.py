@@ -10,7 +10,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT/"data/processed"; FIG = ROOT/"figures"
+OUT = ROOT/"data"; FIG = ROOT/"figures"
 OUT.mkdir(parents=True, exist_ok=True); FIG.mkdir(exist_ok=True)
 
 FILES = [ROOT/"data/raw/PLL___ISSCC2010_2022.xlsx",

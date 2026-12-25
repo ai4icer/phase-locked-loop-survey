@@ -12,7 +12,7 @@ from openpyxl.chart import ScatterChart, Reference, Series
 from openpyxl.chart.axis import ChartLines
 
 ROOT = Path(__file__).resolve().parent.parent
-rows = list(csv.DictReader(open(ROOT/"data/processed/pll_vco_unified.csv", encoding="utf-8")))
+rows = list(csv.DictReader(open(ROOT/"data/pll_vco_unified.csv", encoding="utf-8")))
 pll = [r for r in rows if r["topic"] == "PLL"]
 vco = [r for r in rows if r["topic"] == "VCO"]
 
@@ -124,6 +124,6 @@ for k, fam in enumerate(FAMILIES):
 ws_ch.add_chart(chart, "A1")
 ws_ch["A24"] = "Filter the PLL Publications tab to re-plot subsets. FoM diagonals: see paper Fig. 1."
 
-out = ROOT/"data/processed/pll_survey_workbook.xlsx"
+out = ROOT/"data/pll_survey_workbook.xlsx"
 wb.save(out)
 print("saved", out, "PLL", len(pll), "VCO", len(vco))

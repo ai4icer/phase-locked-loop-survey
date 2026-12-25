@@ -10,7 +10,7 @@ def num(v):
     try: return float(v) if v not in ("", None) else None
     except ValueError: return None
 
-uni_path = ROOT/"data/processed/pll_vco_unified.csv"
+uni_path = ROOT/"data/pll_vco_unified.csv"
 rows = list(csv.DictReader(open(uni_path, encoding="utf-8")))
 fields = list(rows[0].keys())
 seen = {norm(r["title"]) for r in rows}
@@ -39,7 +39,7 @@ for e in csv.DictReader(open(ROOT/"data/enrichment_2023plus.csv", encoding="utf-
 rows.sort(key=lambda r: (r["topic"], int(r["year"] or 0), r["title"]))
 with open(uni_path, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
-db = ROOT/"data/processed/pll_survey_unified.sqlite"
+db = ROOT/"data/pll_survey_unified.sqlite"
 if db.exists(): db.unlink()
 con = sqlite3.connect(db)
 con.execute(f"CREATE TABLE designs ({','.join(chr(34)+c+chr(34) for c in fields)})")

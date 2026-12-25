@@ -138,3 +138,25 @@ Verified false alarms left unchanged: TCAS-I 2010 960-nW IL-PLL power and
 TCAS-II 2015 9.0-mW total power. Headline operating-point differences
 flagged `headline_point_differs` (ISSCC 2023 ULV-SS-PLL, 135-fs LO).
 Paper headline statistics unchanged after corrections.
+
+## Audit & ETH-EECIS Alignment Update (2026-12-25)
+
+1. **Script Path Fixes**: Updated hardcoded `data/processed/` paths to `data/` across all 12 scripts in `scripts/` so the entire pipeline runs reproducibly from a fresh clone.
+2. **CSV Structural Repair (`scripts/repair_csv.py`)**:
+   - Repaired 2 column-shifted 35-field CSV rows:
+     - `TMTT 2019` NTU 93.4–104.8 GHz Cascaded PLL (unquoted comma in `pn_raw`); populated verified authors (`Yi Xiang et al.`) and `oscillator = LC` (`csv_shift_repaired;web_verified_authors`).
+     - `TVLSI 2022` Lianxi Liu 2.55 GHz CPPLL (extra comma before `title`); populated verified `oscillator = LC` (Class-C VCO), `ref_spur_dbc = -89.4`, and `f_ref_mhz = 40.0` (`csv_shift_repaired;web_verified_osc_refspur`).
+   - Cleaned 76 titles of IEEE/LaTeX markup artifacts (`/spl mu/`, `\textfs_\textrms`, `\mathbffs`, `$\Delta\Sigma$`, `_x0002_`, etc.).
+   - Flagged 5 non-clock-PLL entries (`non_pll_excluded`, never deleted): 2012 QPLL-timed bandpass ADC, 2020 VCO-based sensor readout, 2020 PAM4 CDR, 2020 purely VCO-based CT ADC, and 2021 adaptive digital CDR.
+3. **Lossless 3-CSV ETH-EECIS Merge (`scripts/merge_eth_survey.py`)**:
+   - Merged `pll_data.csv` (228 matched & enriched), `pll_data_republished.csv` (17 matched backfills with conference venue folded into `venues_all`; no duplicates added), and `pll_data_uncategorized.csv` (1 matched backfill; kept `JSSC'26` pure injection-locked ring VCO separate).
+   - Preserved exact `[ETH-type: PD-Arch]` tags (246 rows) and converted ETH `TuningPercent` (decimal ratio) to percentage (`%`).
+4. **Deduplication, Deterministic Derivations & Web-Verified Backfill**:
+   - Merged 6 exact normalized duplicate title pairs in `scripts/apply_corrections.py` (cleanly deleting 6 ghost SQLite rows), bringing the corpus to **1,195 PLL designs** (1,151 clean; 90 VCO rows unchanged).
+   - Verified `VLSI 2025` Rossoni ("Power-Gated Ring-Oscillator") stays `oscillator = LC` per ETH full-text classification (72.2 fs @ 19.5 mW, −249.7 dB FoM).
+   - Expanded `scripts/supplement_missing.py`: `tuning_range_pct` +392, `int_frac` +263, `pn_1mhz_dbc_hz` +204, `f_center_ghz` +119, `oscillator` +86, `ref_spur_dbc` +17, `process_nm` +3, `area_mm2` +3, `frac_spur_dbc` +1.
+   - Added `data/verified_backfill_2020_2026.csv` cross-confirming `ISSCC 2025` D. Sun (79.53 mW, 65 nm), `TMTT 2025` (0.11 mm², 28 nm), `JSSC 2026` (0.09 mm², 7 nm), `CICC 2026` (28 nm, 10 k–100 MHz), and adding `TVLSI 2025` F. Bu (`area_mm2 = 0.14`, `oscillator = LC`).
+5. **Updated Completeness (clean subset)**:
+   - All clean PLLs (n=1,151): `process_nm` 85.4%, `power_mw` 80.3%, `f_center_ghz` 79.6%, `tuning_range_pct` 64.8%, `area_mm2` 60.7%, `jitter_fs` 53.9%, `int_frac` 53.3%, `fom_jp_db` 51.8%, `oscillator` 38.7%, `ref_spur_dbc` 26.2%, `frac_spur_dbc` 18.3%.
+   - 2020–2026 clean PLLs (n=325): `process_nm` 95.7%, `f_center_ghz` 94.8%, `power_mw` 92.3%, `jitter_fs` 89.2%, `area_mm2` 87.7%, `fom_jp_db` 86.2%, `int_frac` 85.8%, `tuning_range_pct` 80.3%, `oscillator` 79.4%.
+   - 2022–2026 clean PLLs (n=204): `jitter_fs` 99.0%, `f_center_ghz` 98.5%, `process_nm` 98.0%, `area_mm2` 96.6%, `power_mw` 96.1%, `fom_jp_db` 95.6%, `int_frac` 94.6%, `oscillator` 93.1%.

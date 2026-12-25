@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent.parent
-rows = [r for r in csv.DictReader(open(ROOT/"data/processed/pll_vco_unified.csv", encoding="utf-8"))
+rows = [r for r in csv.DictReader(open(ROOT/"data/pll_vco_unified.csv", encoding="utf-8"))
         if r["topic"] == "PLL"]
 def num(r,k):
     try: return float(r[k]) if r[k] not in ("",None) else None

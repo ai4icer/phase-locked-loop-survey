@@ -12,9 +12,11 @@ from cycler import cycler
 ROOT = Path(__file__).resolve().parent.parent
 COL = 3.40
 C = {"blue": "#0072B2", "vermillion": "#D55E00", "green": "#009E73",
-     "purple": "#CC79A7", "orange": "#E69F00", "sky": "#56B4E9"}
+     "purple": "#CC79A7", "orange": "#E69F00", "sky": "#56B4E9",
+     "indigo": "#332288", "wine": "#882255"}
 INK, GRAY, LIGHT, GRID = "#222222", "#666666", "#B5B5B5", "#DDDDDD"
-PALETTE = [C["blue"], C["vermillion"], C["green"], C["purple"], C["orange"], C["sky"]]
+PALETTE = [C["blue"], C["vermillion"], C["green"], C["purple"], C["orange"],
+           C["sky"], C["indigo"], C["wine"], "#7F7F7F"]
 mpl.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Libertinus Serif", "STIX Two Text", "Times New Roman",
@@ -41,7 +43,7 @@ mpl.rcParams.update({
     "patch.linewidth": 0.6, "savefig.bbox": "tight", "savefig.pad_inches": 0.03,
 })
 
-rows = [r for r in csv.DictReader(open(ROOT/"data/processed/pll_vco_unified.csv", encoding="utf-8"))
+rows = [r for r in csv.DictReader(open(ROOT/"data/pll_vco_unified.csv", encoding="utf-8"))
         if r["topic"] == "PLL"]
 def num(r, k):
     try: return float(r[k]) if r[k] not in ("", None) else None
@@ -60,10 +62,13 @@ def classify(r):
         if re.search(p, t): return n
     return "Other/int-N"
 for r in rows: r["_cat"] = classify(r)
-clean = [r for r in rows if r["simulated"] != "Y" and "dll_not_pll" not in r["quality_flag"]
-         and "fom_suspect" not in r["quality_flag"]]
+clean = [r for r in rows if r["simulated"] != "Y"
+         and "dll_not_pll" not in r["quality_flag"]
+         and "non_pll_excluded" not in r["quality_flag"]
+         and "fom_suspect" not in r["quality_flag"]
+         and "excluded" not in r["quality_flag"]]
 CATNAMES = [c for c, _ in CATS] + ["Other/int-N"]
-CATCOLOR = {c: PALETTE[i % len(PALETTE)] for i, c in enumerate(CATNAMES)}
+CATCOLOR = {c: PALETTE[i] for i, c in enumerate(CATNAMES)}
 
 def save(fig, name):
     for d in (ROOT/"figures", ROOT/"paper"):
@@ -158,7 +163,7 @@ for c in CATNAMES:
     if len(v) >= 8: data.append((statistics.median(v), c, v))
 data.sort()
 bp = ax.boxplot([d[2] for d in data], vert=False, patch_artist=True,
-                labels=[f"{d[1]} (n={len(d[2])})" for d in data],
+                tick_labels=[f"{d[1]} (n={len(d[2])})" for d in data],
                 medianprops=dict(color=INK, lw=1.1),
                 boxprops=dict(facecolor="#EAF2F8", edgecolor=C["blue"]),
                 whiskerprops=dict(color=GRAY), capprops=dict(color=GRAY),
@@ -242,7 +247,7 @@ for o in ("LC", "Ring"):
     v = [num(r, "fom_jp_db") for r in clean if osc(r) == o and num(r, "fom_jp_db")]
     data.append(v)
 bp = ax.boxplot(data, vert=False, patch_artist=True,
-                labels=[f"LC (n={len(data[0])})", f"Ring (n={len(data[1])})"],
+                tick_labels=[f"LC (n={len(data[0])})", f"Ring (n={len(data[1])})"],
                 medianprops=dict(color=INK, lw=1.1),
                 boxprops=dict(facecolor="#EAF2F8", edgecolor=C["blue"]),
                 whiskerprops=dict(color=GRAY), capprops=dict(color=GRAY),

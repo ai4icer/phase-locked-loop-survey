@@ -1,0 +1,13 @@
+venue,year,title_substr,field,value,source_url,note
+ISSCC,2025,13GHz Charge-Pump PLL Achieving 15.8fsrms,power_mw,79.5,https://www.researchgate.net/,"Sun et al. ISSCC 2025 / JSSC ext: 79.5 mW in 65-nm CMOS"
+ISSCC,2025,13GHz Charge-Pump PLL Achieving 15.8fsrms,process_nm,65,https://www.researchgate.net/,"65-nm CMOS"
+TVLSI,2025,7.4-9.2-GHz Fractional-N Differential Sampling PLL,area_mm2,0.14,https://sciprofiles.com/,"Bu et al. TVLSI 2025: 0.14 mm2 active area"
+TVLSI,2025,7.4-9.2-GHz Fractional-N Differential Sampling PLL,oscillator,LC,https://www.researchgate.net/,"LC-tank VCO with varactors"
+TVLSI,2025,7.4-9.2-GHz Fractional-N Differential Sampling PLL,process_nm,65,https://www.researchgate.net/,"65-nm CMOS"
+TMTT,2025,18.4 GHz Low-Jitter and Fast-Locking Fractional-N Digital PLL,area_mm2,0.11,https://www.researchgate.net/,"0.11 mm2 active area in 28-nm CMOS"
+TMTT,2025,18.4 GHz Low-Jitter and Fast-Locking Fractional-N Digital PLL,process_nm,28,https://www.researchgate.net/,"28-nm CMOS"
+JSSC,2026,23.4-42.1-GHz Fractional-N Synthesizer With ADC-Based Direct Phase Digitization,process_nm,40,https://www.researchgate.net/,"Xu et al. JSSC 2026: 40-nm CMOS; power reported as 25-30.5 mW range"
+CICC,2026,4.75GHz Digital PLL Achieving 30.4fs Jitter Under 5mVpp,process_nm,28,https://waytoict.com/,"Gallucci et al. CICC 2026: 28-nm CMOS"
+CICC,2026,4.75GHz Digital PLL Achieving 30.4fs Jitter Under 5mVpp,jitter_integration,10kHz-100MHz,https://waytoict.com/,"Integrated 10 kHz - 100 MHz"
+JSSC,2026,8.5-14 GHz Fractional-N Dual-Path SPD/PFD PLL,area_mm2,0.09,https://www.jos.ac.cn/,"Chen et al. 2026: 0.09 mm2 core area in 7-nm FinFET (note: verify venue JOS vs JSSC)"
+JSSC,2026,8.5-14 GHz Fractional-N Dual-Path SPD/PFD PLL,process_nm,7,https://www.jos.ac.cn/,"7-nm FinFET"

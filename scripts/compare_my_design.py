@@ -1,77 +1,53 @@
 #!/usr/bin/env python3
-"""Plot your own PLL design against the survey database.
+"""Plot your own PLL design against the survey database in ETH-EECIS style.
 
 Usage:
-  python3 scripts/compare_my_design.py --power 5 --jitter 80 --spur -72
-  python3 scripts/compare_my_design.py --power 5 --jitter 80 --name "My PLL"
+  python3 scripts/compare_my_design.py --power 5 --jitter 80 --spur -72 --name "My PLL"
+  python3 scripts/compare_my_design.py --power 5 --jitter 80 --spur -72 --since 2020
 
-Writes compare_power_jitter.png, compare_jitter_spur.png and
-compare_spur_fom.png in the current directory, with your design
-highlighted as a red star. Inspired by the ETH-EECIS PLL Survey's
-compare-your-design workflow."""
-import argparse, csv, math, re
+Writes compare_power_jitter.svg/.png, compare_spur_fom.svg/.png, and
+compare_jitter_spur.svg/.png in --outdir (default: current directory).
+"""
+import argparse
+import math
+import sys
 from pathlib import Path
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser()
-ap.add_argument("--power", type=float, required=True, help="power [mW]")
-ap.add_argument("--jitter", type=float, required=True, help="rms jitter [fs]")
-ap.add_argument("--spur", type=float, default=None, help="fractional spur [dBc]")
-ap.add_argument("--name", default="Your design")
-args = ap.parse_args()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_eth_plots as eth
 
-rows = [r for r in csv.DictReader(open(ROOT/"data/processed/pll_vco_unified.csv", encoding="utf-8"))
-        if r["topic"] == "PLL" and r["simulated"] != "Y"
-        and "dll_not_pll" not in r["quality_flag"]]
-def num(r, k):
-    try: return float(r[k]) if r[k] else None
-    except ValueError: return None
-CATS = [("Cascaded", r"cascaded|dual-loop"), ("Sub-sampling", r"sub-?sampling|sspll"),
-        ("Injection-locked", r"injection[- ]lock"), ("MDLL", r"\bmdll\b"),
-        ("Bang-bang", r"bang[- ]bang"), ("ADPLL/DPLL", r"adpll|all-digital|dpll"),
-        ("CPPLL/analog", r"charge[- ]pump|cppll"), ("Fractional-N", r"fractional")]
-def classify(r):
-    t = (r["title"] + " " + r["arch_technique"]).lower()
-    for n, p in CATS:
-        if re.search(p, t): return n
-    return "Other/int-N"
-COLORS = {"Cascaded": "#0072B2", "Sub-sampling": "#D55E00",
-          "Injection-locked": "#009E73", "MDLL": "#CC79A7",
-          "Bang-bang": "#E69F00", "ADPLL/DPLL": "#56B4E9",
-          "CPPLL/analog": "#332288", "Fractional-N": "#DDCC77",
-          "Other/int-N": "#999999"}
-plt.rcParams.update({"font.family": "serif", "font.size": 10,
-                     "axes.grid": True, "grid.alpha": 0.3})
-fom = 10*math.log10(args.power*(args.jitter*1e-15)**2)
-print(f"{args.name}: FoM_JP = {fom:.1f} dB")
 
-def scatter(fname, xk, yk, xl, yl, title, mx, my, logx=False, logy=False):
-    fig, ax = plt.subplots(figsize=(8, 6))
-    for fam, col in COLORS.items():
-        pts = [(num(r, xk), num(r, yk)) for r in rows
-               if classify(r) == fam and num(r, xk) and num(r, yk)]
-        if pts:
-            ax.scatter([p[0] for p in pts], [p[1] for p in pts], s=22,
-                       alpha=0.65, color=col, label=fam, edgecolors="none")
-    ax.scatter([mx], [my], s=420, marker="*", color="red",
-               edgecolors="darkred", zorder=5, label=args.name)
-    if logx: ax.set_xscale("log")
-    if logy: ax.set_yscale("log")
-    ax.set_xlabel(xl); ax.set_ylabel(yl); ax.set_title(title)
-    ax.legend(fontsize=8, ncol=2)
-    fig.savefig(fname, dpi=200, bbox_inches="tight"); plt.close(fig)
-    print("wrote", fname)
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--power", type=float, required=True, help="Power [mW]")
+    ap.add_argument("--jitter", type=float, required=True, help="RMS integrated jitter [fs]")
+    ap.add_argument("--spur", type=float, default=None, help="Fractional spur [dBc]")
+    ap.add_argument("--area", type=float, default=None, help="Active area [mm^2]")
+    ap.add_argument("--osc", choices=["LC", "Ring"], default=None, help="Oscillator type")
+    ap.add_argument("--name", default="Your design", help="Label for highlighted red star")
+    ap.add_argument("--since", type=int, default=None, help="Only compare against papers >= YEAR")
+    ap.add_argument("--outdir", default=".", help="Output directory")
+    args = ap.parse_args()
 
-scatter("compare_power_jitter.png", "power_mw", "jitter_fs",
-        "Power [mW]", "RMS jitter [fs]", "Power vs. jitter",
-        args.power, args.jitter, logx=True, logy=True)
-if args.spur is not None:
-    scatter("compare_jitter_spur.png", "frac_spur_dbc", "jitter_fs",
-            "Fractional spur [dBc]", "RMS jitter [fs]",
-            "Jitter vs. fractional spur", args.spur, args.jitter, logy=True)
-    scatter("compare_spur_fom.png", "frac_spur_dbc", "fom_jp_db",
-            "Fractional spur [dBc]", "FoM_JP [dB]",
-            "Fractional spur vs. FoM", args.spur, fom)
+    fom = 10.0 * math.log10(args.power * (args.jitter * 1e-15) ** 2)
+    print(f"{args.name}: Power={args.power} mW, Jitter={args.jitter} fs, FoM_JP={fom:.1f} dB")
+
+    rows = eth.load_clean_plls(since=args.since)
+    outdir = Path(args.outdir)
+    hl = {
+        "power": args.power,
+        "jitter": args.jitter,
+        "spur": args.spur,
+        "fom": fom,
+        "area": args.area,
+        "osc": args.osc,
+        "name": args.name,
+    }
+    eth.plot_power_jitter(rows, outdir / "compare_power_jitter", highlight=hl, since=args.since)
+    if args.spur is not None:
+        eth.plot_spur_fom(rows, outdir / "compare_spur_fom", highlight=hl)
+        eth.plot_jitter_spur(rows, outdir / "compare_jitter_spur", highlight=hl)
+
+
+if __name__ == "__main__":
+    main()
