@@ -10,7 +10,7 @@ new publications, and every entry carries provenance.
 Inspired by the [ETH-EECIS PLL Survey](https://github.com/ETH-EECIS/PLL-Survey)'s
 comparison-plot visual language and the Michigan WICS Ultra-Low-Power Radio
 Survey's database-first methodology.
-Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://karing-node.duckdns.org:8443/ · Accompanying 15-page review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
+Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://karing-node.duckdns.org:8443/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
 (preprint, not peer reviewed).
 
 **Headline findings**
@@ -18,7 +18,7 @@ Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https
   2025–2026 (−250 dB); the frontier saturates near −263 dB.
 - Sub-sampling loops hold the best median FoM (−248.1 dB); digital loops
   dominate volume (350 designs); ring oscillators keep gaining share
-  despite a ~9 dB median FoM deficit to LC tanks (−247.9 vs. −239.1 dB).
+  despite a 12.4 dB median FoM deficit to LC tanks (−248.4 vs. −236.0 dB).
 - Reporting audit: jitter integration bandwidth stated for only **5%** of
   designs, fractional spurs 18%, reference spurs 26%.
 - Data hygiene: 2 column-shifted CSV rows repaired, 76 markup-corrupted
@@ -147,6 +147,8 @@ python3 scripts/apply_corrections.py    # verified corrections, dedup & backfill
 python3 scripts/supplement_missing.py   # title-sourced & deterministic derivations
 python3 scripts/make_eth_plots.py       # ETH-EECIS-style SVG/PNG comparison plots
 python3 scripts/redraw_figures.py       # 16 publication figures (9 distinct colors)
+python3 scripts/make_jssc_schematics.py # 6 CAD-grade vector circuit & taxonomy plates
+python3 scripts/make_paper_figures.py   # 7 multi-panel quantitative paper figures
 python3 scripts/make_workbook.py        # WICS-style workbook
 python3 scripts/verify_database.py --offline  # offline consistency + parity check
 ```

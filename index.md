@@ -11,7 +11,7 @@ TVLSI, DAC), updated weekly. Charge-pump, fractional-N, all-digital
 architectures, with uniformly recomputed jitter–power FoM.
 
 - **Database & code**: [github.com/ai4icer/phase-locked-loop-survey](https://github.com/ai4icer/phase-locked-loop-survey)
-- **15-page review paper** (preprint): [paper/pll-survey.pdf](paper/pll-survey.pdf)
+- **11-page IEEE JSSC-style review paper** (preprint): [paper/pll-survey.pdf](paper/pll-survey.pdf)
 - **Spreadsheet**: [data/pll_survey_workbook.xlsx](data/pll_survey_workbook.xlsx)
 - **Blog**: [IC 与 AI 笔记](https://karing-node.duckdns.org:8443/)
 
@@ -19,7 +19,7 @@ architectures, with uniformly recomputed jitter–power FoM.
 - Median FoM improved ~23 dB from 2010 (−227 dB) to 2025–2026 (−250 dB);
   the frontier saturates near −263 dB.
 - Sub-sampling loops hold the best median FoM (−248.1 dB); ring oscillators
-  trail LC tanks by ~9 dB (−247.9 vs. −239.1 dB).
+  trail LC tanks by 12.4 dB (−248.4 vs. −236.0 dB).
 - Reporting audit: jitter integration band stated for only 5% of designs,
   fractional spurs 18%, reference spurs 26%.
 
