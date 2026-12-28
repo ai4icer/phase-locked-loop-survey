@@ -13,7 +13,7 @@ Survey's database-first methodology.
 Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://ai4icer.github.io/blog/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
 (preprint, not peer reviewed).
 
-**[Explore PLL Atlas](https://ai4icer.github.io/phase-locked-loop-survey/)** — interactive Power–Jitter frontier, architecture families, compare-your-design percentile and a searchable database of all 1,205 PLLs + 90 VCOs. Chinese edition: [PLL Atlas 锁相环图谱](https://ai4icer.github.io/phase-locked-loop-survey/zh/). Static [survey figures](https://ai4icer.github.io/phase-locked-loop-survey/survey.html) remain available.
+**[Explore PLL Atlas](https://ai4icer.github.io/phase-locked-loop-survey/)** — interactive Power–Jitter frontier, architecture families, a benchmark-your-design studio (comparable-set selection, recommended literature, paper-ready figure/caption/LaTeX/BibTeX export) and a searchable database of all 1,205 PLLs + 90 VCOs. Chinese edition: [PLL Atlas 锁相环图谱](https://ai4icer.github.io/phase-locked-loop-survey/zh/). Static [survey figures](https://ai4icer.github.io/phase-locked-loop-survey/survey.html) remain available.
 
 **Headline findings**
 - Median jitter–power FoM improved ~23 dB from 2010 (−227 dB) to
@@ -59,7 +59,25 @@ More figures (spur frontier, LC vs. ring, tuning range, area vs. node,
 venue coverage, family trajectories, and paper figures) are in [figures/](figures/).
 
 ## Compare your design
-Plot your own PLL against the database as a hollow red star, ETH-EECIS style:
+**Web (recommended):** open [PLL Atlas → Benchmark your design](https://ai4icer.github.io/phase-locked-loop-survey/#compare),
+describe your architecture (family, LC/ring, integer/fractional-N, band,
+process, reference, application) and metrics. Instead of plotting you
+against all 1,205 PLLs, Atlas scores every published design for
+comparability to yours — oscillator type and integer/fractional-N weigh
+most, then family/tags, frequency band, multiplication ratio N, process,
+tuning range, application, spur availability and recency; NR fields earn
+neutral credit — and selects a comparable set (score ≥ 62/100, relaxed
+stepwise to at least 30 designs). You get your percentile and rank inside
+that set (plus family-wide and database-wide), the frontier to beat, three
+recommended-literature lists (most comparable / frontier / closest
+neighbors, each with why-it-is-comparable chips), an anti-cherry-picking
+audit of the best excluded papers, and paper-ready exports: SVG/PNG figure
+(IEEE single/double column), suggested caption stating the selection
+criteria, LaTeX comparison table, BibTeX, comparable-set CSV and a share
+link. Everything runs locally in your browser; your design data is never
+uploaded.
+
+**CLI:** plot your own PLL against the database as a hollow red star, ETH-EECIS style:
 
 ```bash
 python3 scripts/compare_my_design.py --power 5 --jitter 80 --spur -72 --name "Example design"
