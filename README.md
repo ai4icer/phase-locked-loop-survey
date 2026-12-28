@@ -10,8 +10,10 @@ new publications, and every entry carries provenance.
 Inspired by the [ETH-EECIS PLL Survey](https://github.com/ETH-EECIS/PLL-Survey)'s
 comparison-plot visual language and the Michigan WICS Ultra-Low-Power Radio
 Survey's database-first methodology.
-Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://karing-node.duckdns.org:8443/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
+Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://ai4icer.github.io/blog/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
 (preprint, not peer reviewed).
+
+**[Explore PLL Atlas](https://ai4icer.github.io/phase-locked-loop-survey/)** — interactive Power–Jitter frontier, architecture families, compare-your-design percentile and a searchable database of all 1,205 PLLs + 90 VCOs. Static [survey figures](https://ai4icer.github.io/phase-locked-loop-survey/survey.html) remain available.
 
 **Headline findings**
 - Median jitter–power FoM improved ~23 dB from 2010 (−227 dB) to
@@ -151,6 +153,7 @@ python3 scripts/make_jssc_schematics.py # 6 CAD-grade vector circuit & taxonomy 
 python3 scripts/make_paper_figures.py   # 7 multi-panel quantitative paper figures
 python3 scripts/make_workbook.py        # WICS-style workbook
 python3 scripts/verify_database.py --offline  # offline consistency + parity check
+python3 scripts/build_atlas.py        # regenerate PLL Atlas homepage data/KPIs from CSV (run after weekly enrichment)
 ```
 
 ## Contributions
