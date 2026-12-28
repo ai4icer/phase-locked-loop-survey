@@ -173,3 +173,7 @@ handled by the contributors.
 ## License
 Code: MIT. Data: CC-BY 4.0, except ETH-EECIS-derived entries under MIT
 (attribution above). Paper is a preprint, not peer reviewed.
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=ai4icer/phase-locked-loop-survey&type=Date)](https://star-history.com/#ai4icer/phase-locked-loop-survey&Date)
