@@ -2,7 +2,7 @@
 title: Phase-Locked Loop (PLL) Survey
 ---
 
-# Phase-Locked Loop (PLL) Survey — 1,195 Silicon PLL Designs (2003–2026)
+# Phase-Locked Loop (PLL) Survey — 1,205 Silicon PLL Designs (2003–2026)
 
 A living survey database of silicon phase-locked loops across 13 venues
 (ISSCC, JSSC, VLSI, RFIC, CICC, ESSCIRC, A-SSCC, TCAS-I/II, TMTT, ISCAS,

@@ -1,4 +1,4 @@
-# Phase-Locked Loop (PLL) Survey — 1,195 Silicon PLL Designs (2003–2026)
+# Phase-Locked Loop (PLL) Survey — 1,205 Silicon PLL Designs (2003–2026)
 
 A repository of published silicon phase-locked loops (PLLs) — charge-pump,
 fractional-N, all-digital (ADPLL), sub-sampling, injection-locked,
@@ -72,7 +72,7 @@ master table with live FoM formulas and per-family helper columns,
 chart tab) and filter the master tab — charts re-plot from the filter.
 
 ## Data
-- `data/pll_vco_unified.csv` / `.sqlite` — 1,195 PLL + 90 VCO designs,
+- `data/pll_vco_unified.csv` / `.sqlite` — 1,205 PLL + 90 VCO designs,
   missing = empty (NR), never imputed.
 - `data/pll_survey_workbook.xlsx` — spreadsheet version with formulas.
 - `data/verified_backfill_2020_2026.csv` — web-verified recent completions with source URLs.
@@ -133,7 +133,7 @@ your work to encourage further contributions.
 ```bibtex
 @misc{pllsurvey2026,
   author = {ai4icer},
-  title = {{Phase}-{Locked} {Loop} {(PLL)} {Survey}: 1,195 Silicon PLL Designs (2003--2026)},
+  title = {{Phase}-{Locked} {Loop} {(PLL)} {Survey}: 1,205 Silicon PLL Designs (2003--2026)},
   howpublished = {\url{https://github.com/ai4icer/phase-locked-loop-survey}},
   year = {2026},
 }

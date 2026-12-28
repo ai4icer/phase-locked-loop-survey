@@ -163,7 +163,7 @@ for c in CATNAMES:
     if len(v) >= 8: data.append((statistics.median(v), c, v))
 data.sort()
 bp = ax.boxplot([d[2] for d in data], vert=False, patch_artist=True,
-                tick_labels=[f"{d[1]} (n={len(d[2])})" for d in data],
+                labels=[f"{d[1]} (n={len(d[2])})" for d in data],
                 medianprops=dict(color=INK, lw=1.1),
                 boxprops=dict(facecolor="#EAF2F8", edgecolor=C["blue"]),
                 whiskerprops=dict(color=GRAY), capprops=dict(color=GRAY),
@@ -247,7 +247,7 @@ for o in ("LC", "Ring"):
     v = [num(r, "fom_jp_db") for r in clean if osc(r) == o and num(r, "fom_jp_db")]
     data.append(v)
 bp = ax.boxplot(data, vert=False, patch_artist=True,
-                tick_labels=[f"LC (n={len(data[0])})", f"Ring (n={len(data[1])})"],
+                labels=[f"LC (n={len(data[0])})", f"Ring (n={len(data[1])})"],
                 medianprops=dict(color=INK, lw=1.1),
                 boxprops=dict(facecolor="#EAF2F8", edgecolor=C["blue"]),
                 whiskerprops=dict(color=GRAY), capprops=dict(color=GRAY),
