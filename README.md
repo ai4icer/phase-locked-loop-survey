@@ -10,7 +10,7 @@ new publications, and every entry carries provenance.
 Inspired by the [ETH-EECIS PLL Survey](https://github.com/ETH-EECIS/PLL-Survey)'s
 comparison-plot visual language and the Michigan WICS Ultra-Low-Power Radio
 Survey's database-first methodology.
-Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://ai4icer.github.io/blog/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
+Project page: https://ai4icer.github.io/phase-locked-loop-survey/ · Blog: https://ai4icerblog.ai.studio/ · Accompanying 11-page IEEE JSSC-style review paper: [paper/pll-survey.pdf](paper/pll-survey.pdf)
 (preprint, not peer reviewed).
 
 **[Explore PLL Atlas](https://ai4icer.github.io/phase-locked-loop-survey/)** — interactive Power–Jitter frontier, architecture families, a benchmark-your-design studio (comparable-set selection, recommended literature, paper-ready figure/caption/LaTeX/BibTeX export) and a searchable database of all 1,205 PLLs + 90 VCOs. Chinese edition: [PLL Atlas 锁相环图谱](https://ai4icer.github.io/phase-locked-loop-survey/zh/). Static [survey figures](https://ai4icer.github.io/phase-locked-loop-survey/survey.html) remain available.

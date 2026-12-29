@@ -14,7 +14,7 @@ architectures, with uniformly recomputed jitter–power FoM.
 - **Database & code**: [github.com/ai4icer/phase-locked-loop-survey](https://github.com/ai4icer/phase-locked-loop-survey)
 - **11-page IEEE JSSC-style review paper** (preprint): [paper/pll-survey.pdf](paper/pll-survey.pdf)
 - **Spreadsheet**: [data/pll_survey_workbook.xlsx](data/pll_survey_workbook.xlsx)
-- **Blog**: [IC 与 AI 笔记](https://ai4icer.github.io/blog/)
+- **Blog**: [IC 与 AI 笔记](https://ai4icerblog.ai.studio/)
 
 ## Headline findings
 - Median FoM improved ~23 dB from 2010 (−227 dB) to 2025–2026 (−250 dB);
