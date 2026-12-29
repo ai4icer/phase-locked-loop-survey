@@ -44,6 +44,24 @@ for r in rows:
         flag(r, "headline_point_differs")
     if "135fsrms-jitter" in t and r["jitter_fs"] == "89.0":
         flag(r, "headline_point_differs")
+    # Tao et al. CSS integer-N JSSC 2026: ETH row stored 17.7-22.3 GHz;
+    # abstract (JSSC 61(2):475-490) states 18.8-23.3 GHz prototype range.
+    if t == "a pll technique: charge-steering sampling" and r["f_min_ghz"] == "17.7":
+        r["f_min_ghz"] = "18.8"; r["f_max_ghz"] = "23.3"
+        r["f_center_ghz"] = "21.05"; r["tuning_range_pct"] = "21.38"
+        flag(r, "freq_range_corrected_abstract"); applied.append(t[:50])
+    if t == "a pll technique: charge-steering sampling":
+        note = "Lock 0.61 us for 200 MHz initial error (FLL 0.27 + ADPLL 0.34); loop power 1.3 mW of 9.95 mW total"
+        if note not in r["notes"]:
+            r["notes"] = (r["notes"] + "; " + note).strip("; ")
+            applied.append("css integer lock note")
+    # Tao et al. CSS fractional-N JSSC 2025: headline row is fractional mode;
+    # record the integer-mode operating point from the USTC/CAS release.
+    if t == "a charge-domain fractional-n adpll based on charge-steering sampling":
+        note = "Alt integer-N mode: 96 fs, -60 dBc ref spur (USTC/CAS release); fractional headline 167.8 fs, worst in-band frac spur -47.8 dBc"
+        if note not in r["notes"]:
+            r["notes"] = (r["notes"] + "; " + note).strip("; ")
+            applied.append("css fractional alt-mode note")
 
 
 # Duplicate merge: ISSCC 2023 ULV-SS-PLL appears twice (ETH-EECIS row with
