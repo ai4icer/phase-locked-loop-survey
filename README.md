@@ -92,7 +92,7 @@ master table with live FoM formulas and per-family helper columns,
 chart tab) and filter the master tab — charts re-plot from the filter.
 
 ## Data
-- `data/pll_vco_unified.csv` / `.sqlite` — 1,205 PLL + 90 VCO designs,
+- `data/pll_vco_unified.csv` and `data/pll_survey_unified.sqlite` — 1,205 PLL + 90 VCO designs,
   missing = empty (NR), never imputed.
 - `data/pll_survey_workbook.xlsx` — spreadsheet version with formulas.
 - `data/verified_backfill_2020_2026.csv` — web-verified recent completions with source URLs.
